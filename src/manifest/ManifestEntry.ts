@@ -12,8 +12,8 @@ import {
     TermFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
+import { MF, RDF, RDFS, SH, SHT } from "@rdf-link/vocabulary"
 import { isList, listItems } from "../internal/list.js"
-import { MF, RDF, RDFS, SH, SHT } from "../vocabulary/mod.js"
 import { Action } from "./Action.js"
 import { ValidationReport } from "./ValidationReport.js"
 

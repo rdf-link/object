@@ -1,5 +1,5 @@
 import { LiteralAs, LiteralFrom, RequiredAs, RequiredFrom, TermWrapper } from "@rdfjs/wrapper"
-import { ONTOLOGY } from "../vocabulary/mod.js"
+import { ONTOLOGY } from "@rdf-link/vocabulary"
 
 /**
  * A person or organisation that created an ontology (`ontology:OntologyCreator`), usually a blank node.

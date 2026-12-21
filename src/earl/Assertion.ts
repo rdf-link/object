@@ -9,7 +9,7 @@ import {
     TermFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
-import { EARL } from "../vocabulary/mod.js"
+import { EARL } from "@rdf-link/vocabulary"
 import { Assertor } from "./Assertor.js"
 import { TestResult } from "./TestResult.js"
 import { TestSubject } from "./TestSubject.js"

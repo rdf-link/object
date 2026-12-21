@@ -1,6 +1,6 @@
 import type { Quad_Subject, Term } from "@rdfjs/types"
 import type { TermWrapper } from "@rdfjs/wrapper"
-import { RDF } from "../vocabulary/mod.js"
+import { RDF } from "@rdf-link/vocabulary"
 
 /**
  * Whether a node is the head of an RDF list: `rdf:nil`, or a node with a value for `rdf:first`.

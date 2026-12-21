@@ -1,6 +1,6 @@
 import { DatasetWrapper } from "@rdfjs/wrapper"
+import { DOAP, EARL } from "@rdf-link/vocabulary"
 import { distinct } from "../internal/distinct.js"
-import { DOAP, EARL } from "../vocabulary/mod.js"
 import { Assertion } from "./Assertion.js"
 import { TestSubject } from "./TestSubject.js"
 

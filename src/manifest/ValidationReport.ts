@@ -10,7 +10,7 @@ import {
     TermFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
-import { SH } from "../vocabulary/mod.js"
+import { SH } from "@rdf-link/vocabulary"
 import { ValidationResult } from "./ValidationResult.js"
 
 /**

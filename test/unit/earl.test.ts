@@ -3,7 +3,7 @@ import assert from "node:assert"
 import { describe, it } from "node:test"
 
 import { Assertion, EarlDataset, TestResult } from "@rdf-link/object/earl"
-import { EARL, SHT } from "@rdf-link/object/vocabulary"
+import { EARL, SHT } from "@rdf-link/vocabulary"
 
 const report = `
 @prefix dct: <http://purl.org/dc/terms/> .

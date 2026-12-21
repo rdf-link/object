@@ -3,7 +3,7 @@ import assert from "node:assert"
 import { describe, it } from "node:test"
 
 import { Manifest, ManifestDataset, ManifestEntry } from "@rdf-link/object/manifest"
-import { SH, SHT, SRLT } from "@rdf-link/object/vocabulary"
+import { SH, SHT, SRLT } from "@rdf-link/vocabulary"
 
 const base = "https://example.org/shacl12/"
 const ex = "http://example.org/"

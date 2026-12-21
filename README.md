@@ -85,7 +85,7 @@ The SHACL test suite reports partial compliance, where only `sh:conforms` matche
 ```ts
 import { DataFactory, Parser, Store } from "n3"
 import { EarlDataset } from "@rdf-link/object/earl"
-import { EARL } from "@rdf-link/object/vocabulary"
+import { EARL } from "@rdf-link/vocabulary"
 
 const store = new Store()
 store.addQuads(new Parser({ baseIRI: reportIri }).parse(reportTurtle))
@@ -143,22 +143,7 @@ A term can be in more than one, or in none: `terms` lists them all.
 
 ## Vocabulary
 
-The constants for the terms that the mappings use are exported from `@rdf-link/object/vocabulary`:
-
-| Constant | Namespace |
-| --- | --- |
-| `DCT` | `http://purl.org/dc/terms/` |
-| `DOAP` | `http://usefulinc.com/ns/doap#` |
-| `EARL` | `http://www.w3.org/ns/earl#` |
-| `FOAF` | `http://xmlns.com/foaf/0.1/` |
-| `MF` | `http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#` |
-| `ONTOLOGY` | `https://ns.rdf.link/ontology/` |
-| `OWL` | `http://www.w3.org/2002/07/owl#` |
-| `RDF` | `http://www.w3.org/1999/02/22-rdf-syntax-ns#` |
-| `RDFS` | `http://www.w3.org/2000/01/rdf-schema#` |
-| `SH` | `http://www.w3.org/ns/shacl#` |
-| `SHT` | `http://www.w3.org/ns/shacl-test#` |
-| `SRLT` | `http://www.w3.org/ns/sparql-rl-tests#` |
+The mappings use the term constants of [`@rdf-link/vocabulary`](https://www.npmjs.com/package/@rdf-link/vocabulary), such as `EARL.passed` or `SHT.Validate`. Import them from there to compare or set values.
 
 
 ## Adding a mapping
@@ -173,7 +158,7 @@ The constants for the terms that the mappings use are exported from `@rdf-link/o
    }
    ```
 
-1. Add the terms it uses to `src/vocabulary/`.
+1. Add any terms it uses that are missing to [`@rdf-link/vocabulary`](https://github.com/rdf-link/vocabulary).
 1. Add tests in `test/unit/`.
 1. List the module in the [mappings](#mappings) table above, with a section for its classes.
 

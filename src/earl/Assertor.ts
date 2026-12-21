@@ -1,5 +1,5 @@
 import { LiteralAs, LiteralFrom, NamedNodeAs, NamedNodeFrom, OptionalAs, OptionalFrom, TermWrapper } from "@rdfjs/wrapper"
-import { FOAF } from "../vocabulary/mod.js"
+import { FOAF } from "@rdf-link/vocabulary"
 
 /**
  * The person or organisation that made an assertion (`earl:Assertor`), or that develops a test subject (`doap:developer`).

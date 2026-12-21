@@ -4,7 +4,7 @@ import { describe, it } from "node:test"
 
 import { NamedGraphDataset } from "@rdfjs/wrapper"
 import { Ontology, OntologyCreator, OntologyDataset, OntologyTerm } from "@rdf-link/object/ontology"
-import { ONTOLOGY, OWL } from "@rdf-link/object/vocabulary"
+import { ONTOLOGY, OWL } from "@rdf-link/vocabulary"
 
 const recipe = "https://example.org/recipe/"
 const version100 = "https://example.org/recipe/1.0.0"

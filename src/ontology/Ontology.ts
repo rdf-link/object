@@ -14,8 +14,8 @@ import {
     TermFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
+import { ONTOLOGY, OWL, RDFS } from "@rdf-link/vocabulary"
 import { distinct } from "../internal/distinct.js"
-import { ONTOLOGY, OWL, RDFS } from "../vocabulary/mod.js"
 import { OntologyCreator } from "./OntologyCreator.js"
 import { OntologyTerm } from "./OntologyTerm.js"
 

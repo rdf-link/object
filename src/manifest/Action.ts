@@ -10,7 +10,7 @@ import {
     TermFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
-import { SHT } from "../vocabulary/mod.js"
+import { SHT } from "@rdf-link/vocabulary"
 
 const scopePrefix = "http://www.w3.org/ns/shacl-test#scope-"
 

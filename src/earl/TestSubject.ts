@@ -10,7 +10,7 @@ import {
     TermFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
-import { DOAP } from "../vocabulary/mod.js"
+import { DOAP } from "@rdf-link/vocabulary"
 import { Assertor } from "./Assertor.js"
 import { Version } from "./Version.js"
 
@@ -46,11 +46,11 @@ export class TestSubject extends TermWrapper {
     }
 
     get programmingLanguage(): string | undefined {
-        return OptionalFrom.subjectPredicate(this, DOAP.programmingLanguage, LiteralAs.string)
+        return OptionalFrom.subjectPredicate(this, DOAP["programming-language"], LiteralAs.string)
     }
 
     set programmingLanguage(value: string | undefined) {
-        OptionalAs.object(this, DOAP.programmingLanguage, value, LiteralFrom.string)
+        OptionalAs.object(this, DOAP["programming-language"], value, LiteralFrom.string)
     }
 
     get developers(): Set<Assertor> {

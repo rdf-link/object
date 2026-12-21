@@ -9,7 +9,7 @@ import {
     SetFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
-import { OWL, RDF, RDFS, SH } from "../vocabulary/mod.js"
+import { OWL, RDF, RDFS, SH } from "@rdf-link/vocabulary"
 
 /**
  * The types of classes.

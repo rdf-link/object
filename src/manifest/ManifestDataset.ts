@@ -1,6 +1,6 @@
 import { DatasetWrapper } from "@rdfjs/wrapper"
+import { MF, SHT } from "@rdf-link/vocabulary"
 import { distinct } from "../internal/distinct.js"
-import { MF, SHT } from "../vocabulary/mod.js"
 import { Manifest } from "./Manifest.js"
 import { ManifestEntry } from "./ManifestEntry.js"
 

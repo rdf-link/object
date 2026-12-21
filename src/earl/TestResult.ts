@@ -9,7 +9,7 @@ import {
     RequiredFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
-import { DCT, EARL } from "../vocabulary/mod.js"
+import { DC, EARL } from "@rdf-link/vocabulary"
 
 /**
  * An EARL test result (`earl:TestResult`).
@@ -45,11 +45,11 @@ export class TestResult extends TermWrapper {
      * When the test was run (`dct:date`).
      */
     get date(): Date | undefined {
-        return OptionalFrom.subjectPredicate(this, DCT.date, LiteralAs.date)
+        return OptionalFrom.subjectPredicate(this, DC.date, LiteralAs.date)
     }
 
     set date(value: Date | undefined) {
-        OptionalAs.object(this, DCT.date, value, LiteralFrom.dateTime)
+        OptionalAs.object(this, DC.date, value, LiteralFrom.dateTime)
     }
 
     /**

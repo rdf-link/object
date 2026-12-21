@@ -1,5 +1,5 @@
 import { LiteralAs, LiteralFrom, OptionalAs, OptionalFrom, TermWrapper } from "@rdfjs/wrapper"
-import { DOAP } from "../vocabulary/mod.js"
+import { DOAP } from "@rdf-link/vocabulary"
 
 /**
  * A release of a test subject (`doap:Version`).

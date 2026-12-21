@@ -11,8 +11,8 @@ import {
     TermFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
+import { MF, RDFS } from "@rdf-link/vocabulary"
 import { isList, listItems } from "../internal/list.js"
-import { MF, RDFS } from "../vocabulary/mod.js"
 import { ManifestEntry } from "./ManifestEntry.js"
 
 /**

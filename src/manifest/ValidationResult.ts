@@ -11,7 +11,7 @@ import {
     TermFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
-import { SH } from "../vocabulary/mod.js"
+import { SH } from "@rdf-link/vocabulary"
 
 /**
  * An expected SHACL validation result (`sh:ValidationResult`).

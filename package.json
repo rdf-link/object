@@ -19,10 +19,6 @@
     "./ontology": {
       "types": "./dist/ontology/mod.d.ts",
       "default": "./dist/ontology/mod.js"
-    },
-    "./vocabulary": {
-      "types": "./dist/vocabulary/mod.d.ts",
-      "default": "./dist/vocabulary/mod.js"
     }
   },
   "sideEffects": false,
@@ -59,6 +55,7 @@
   ],
   "license": "MIT",
   "dependencies": {
+    "@rdf-link/vocabulary": "^0.11.0",
     "@rdfjs/wrapper": "^0.35.0"
   },
   "devDependencies": {

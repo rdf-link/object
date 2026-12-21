@@ -1,6 +1,6 @@
 import { DatasetWrapper } from "@rdfjs/wrapper"
+import { ONTOLOGY } from "@rdf-link/vocabulary"
 import { distinct } from "../internal/distinct.js"
-import { ONTOLOGY } from "../vocabulary/mod.js"
 import { Ontology } from "./Ontology.js"
 import { OntologyCreator } from "./OntologyCreator.js"
 
