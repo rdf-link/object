@@ -1,0 +1,70 @@
+{
+  "name": "@rdf-link/object",
+  "version": "0.0.0",
+  "description": "RDF mapping classes",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/mod.d.ts",
+      "default": "./dist/mod.js"
+    },
+    "./earl": {
+      "types": "./dist/earl/mod.d.ts",
+      "default": "./dist/earl/mod.js"
+    },
+    "./manifest": {
+      "types": "./dist/manifest/mod.d.ts",
+      "default": "./dist/manifest/mod.js"
+    },
+    "./vocabulary": {
+      "types": "./dist/vocabulary/mod.d.ts",
+      "default": "./dist/vocabulary/mod.js"
+    }
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rdf-link/object.git"
+  },
+  "scripts": {
+    "start": "tsc --watch",
+    "test": "tsc && tsc -p test && node --test \"**/*.test.js\""
+  },
+  "keywords": [
+    "shacl",
+    "test-suite",
+    "manifest",
+    "implementation-report",
+    "earl",
+    "wrapping-classes",
+    "rdf",
+    "object-oriented",
+    "rdfjs",
+    "mapping",
+    "wrapper"
+  ],
+  "contributors": [
+    "Matthieu Bosquet (https://github.com/matthieubosquet)"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@rdfjs/wrapper": "^0.35.0"
+  },
+  "devDependencies": {
+    "@rdfjs/types": "^2",
+    "@types/n3": "^1",
+    "@types/node": "^26",
+    "n3": "^2",
+    "typescript": "^7"
+  },
+  "engines": {
+    "node": ">=26.0.0"
+  }
+}
