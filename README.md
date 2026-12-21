@@ -1,5 +1,9 @@
 # RDF Link object
 
+[![npm version](https://img.shields.io/npm/v/@rdf-link/object)](https://www.npmjs.com/package/@rdf-link/object)
+[![CI](https://github.com/rdf-link/object/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rdf-link/object/actions/workflows/ci.yml?query=branch%3Amain)
+[![MIT license](https://img.shields.io/npm/l/@rdf-link/object)](https://github.com/rdf-link/object/blob/main/LICENSE)
+
 RDF mapping classes, built on [`@rdfjs/wrapper`](https://www.npmjs.com/package/@rdfjs/wrapper).
 
 Each mapping is a module that can be imported on its own, or from the package root.
