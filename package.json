@@ -1,7 +1,7 @@
 {
   "name": "@rdf-link/object",
   "version": "0.1.0",
-  "description": "RDF mapping classes",
+  "description": "RDF Link object mapping classes",
   "type": "module",
   "exports": {
     ".": {
@@ -15,6 +15,10 @@
     "./manifest": {
       "types": "./dist/manifest/mod.d.ts",
       "default": "./dist/manifest/mod.js"
+    },
+    "./ontology": {
+      "types": "./dist/ontology/mod.d.ts",
+      "default": "./dist/ontology/mod.js"
     },
     "./vocabulary": {
       "types": "./dist/vocabulary/mod.d.ts",

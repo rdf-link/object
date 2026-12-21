@@ -11,6 +11,7 @@ Each mapping is a module that can be imported on its own, or from the package ro
 | --- | --- |
 | [`@rdf-link/object/manifest`](#shacl-test-manifest) | [SHACL test suite manifests](https://w3c.github.io/data-shapes/data-shapes-test-suite/#test-cases-format-and-process), for [SHACL 1.0](https://github.com/w3c/data-shapes/tree/gh-pages/data-shapes-test-suite) and [SHACL 1.2](https://github.com/w3c/data-shapes/tree/gh-pages/shacl12-test-suite) |
 | [`@rdf-link/object/earl`](#earl-implementation-report) | [EARL](https://www.w3.org/TR/EARL10-Schema/) implementation reports, such as [SHACL implementation reports](https://w3c.github.io/data-shapes/data-shapes-test-suite/#implementation-reports) |
+| [`@rdf-link/object/ontology`](#rdf-link-ontology) | descriptions of [RDF Link ontologies](https://ns.rdf.link/ontology/), as checked by the [RDF Link ontology shapes](https://shapes.rdf.link/ontology/) |
 
 ### SHACL test manifest
 
@@ -93,6 +94,49 @@ for (const assertion of new EarlDataset(store, DataFactory).assertions) {
 ```
 
 
+
+### RDF Link ontology
+
+| Class | Maps |
+| --- | --- |
+| `Ontology` | `ontology:Ontology`, with `owl:versionIRI` (as `versionIri`), `owl:versionInfo`, `owl:deprecated`, `owl:imports`, `rdfs:seeAlso`, `ontology:hasCurrentVersion` (as `currentVersion`), `ontology:title` and `ontology:description` (each by language tag), `ontology:creator`, `ontology:issued`, `ontology:modified`, `ontology:license`, `ontology:language`, `ontology:preferredNamespacePrefix`, `ontology:preferredNamespaceUri`, `ontology:priorVersion`, `ontology:backwardCompatibleWith`, `ontology:incompatibleWith`, `ontology:isReplacedBy` (as `replacedBy`), `ontology:example` and `ontology:testManifest`. Also lists what the ontology defines: `terms`, and among them `classes`, `properties`, `individuals` and `shapes` |
+| `OntologyTerm` | something an ontology defines (`rdfs:isDefinedBy`), such as a class, property, named individual or shape, with `rdf:type`, `rdfs:isDefinedBy`, `rdfs:label` and `rdfs:comment` (each by language tag), `owl:deprecated`, `rdfs:subClassOf`, `rdfs:subPropertyOf`, `rdfs:domain` and `rdfs:range` |
+| `OntologyCreator` | `ontology:OntologyCreator`, with `ontology:creatorName` (as `name`) |
+| `OntologyDataset` | a dataset of ontologies (instances of `ontology:Ontology`, and subjects of any property whose domain it is, such as `ontology:title`) and creators (instances of `ontology:OntologyCreator`, subjects of `ontology:creatorName` and objects of `ontology:creator`) |
+
+Each version of an ontology describes the same IRI in its own named graph, named by its version IRI. To read one version from a dataset that holds several, wrap the dataset in a `NamedGraphDataset` for that graph:
+
+```ts
+import { DataFactory, Parser, Store } from "n3"
+import { NamedGraphDataset } from "@rdfjs/wrapper"
+import { OntologyDataset } from "@rdf-link/object/ontology"
+
+const store = new Store()
+store.addQuads(new Parser().parse(ontologyTrig))
+
+const version = new NamedGraphDataset(DataFactory.namedNode(versionIri), store, DataFactory)
+
+for (const ontology of new OntologyDataset(version, DataFactory).ontologies) {
+    console.log(ontology.title.get("en"), ontology.versionInfo, ontology.deprecated ? [...ontology.replacedBy] : "current")
+
+    for (const property of ontology.properties) {
+        console.log(property.value, property.label.get("en"), [...property.domain], [...property.range])
+    }
+}
+```
+
+The terms of an ontology are the nodes other than the ontology itself whose `rdfs:isDefinedBy` is the ontology's IRI. They are sorted by type:
+
+| Member | Types |
+| --- | --- |
+| `classes` | `owl:Class`, `rdfs:Class` |
+| `properties` | `owl:AnnotationProperty`, `owl:DatatypeProperty`, `owl:ObjectProperty`, `owl:OntologyProperty`, `rdf:Property` |
+| `individuals` | `owl:NamedIndividual` |
+| `shapes` | `sh:NodeShape`, `sh:PropertyShape` |
+
+A term can be in more than one, or in none: `terms` lists them all.
+
+
 ## Vocabulary
 
 The constants for the terms that the mappings use are exported from `@rdf-link/object/vocabulary`:
@@ -104,6 +148,8 @@ The constants for the terms that the mappings use are exported from `@rdf-link/o
 | `EARL` | `http://www.w3.org/ns/earl#` |
 | `FOAF` | `http://xmlns.com/foaf/0.1/` |
 | `MF` | `http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#` |
+| `ONTOLOGY` | `https://ns.rdf.link/ontology/` |
+| `OWL` | `http://www.w3.org/2002/07/owl#` |
 | `RDF` | `http://www.w3.org/1999/02/22-rdf-syntax-ns#` |
 | `RDFS` | `http://www.w3.org/2000/01/rdf-schema#` |
 | `SH` | `http://www.w3.org/ns/shacl#` |

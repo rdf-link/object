@@ -1,4 +1,6 @@
 export const SH = {
+  NodeShape: "http://www.w3.org/ns/shacl#NodeShape",
+  PropertyShape: "http://www.w3.org/ns/shacl#PropertyShape",
   ValidationReport: "http://www.w3.org/ns/shacl#ValidationReport",
   ValidationResult: "http://www.w3.org/ns/shacl#ValidationResult",
   Violation: "http://www.w3.org/ns/shacl#Violation",
