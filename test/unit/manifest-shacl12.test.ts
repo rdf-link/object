@@ -3,7 +3,7 @@ import assert from "node:assert"
 import { describe, it } from "node:test"
 
 import { Manifest, ManifestDataset, ManifestEntry } from "@rdf-link/object/manifest"
-import { SH, SHT, SRLT } from "@rdf-link/vocabulary"
+import { SHACL, SHT, SRLT } from "@rdf-link/vocabulary"
 
 const base = "https://example.org/shacl12/"
 const ex = "http://example.org/"
@@ -262,7 +262,7 @@ describe("SHACL 1.2 validation tests", () => {
 
         assert.ok(report !== undefined)
         assert.equal(report.conforms, true)
-        assert.deepEqual([...report.conformanceDisallows], [SH.Violation])
+        assert.deepEqual([...report.conformanceDisallows], [SHACL.Violation])
         assert.equal(entry("conformance-disallows-001").resultNodes, undefined)
     })
 })

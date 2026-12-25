@@ -12,7 +12,7 @@ import {
     TermFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
-import { MF, RDF, RDFS, SH, SHT } from "@rdf-link/vocabulary"
+import { MF, RDF, RDFS, SHACL, SHT } from "@rdf-link/vocabulary"
 import { isList, listItems } from "../internal/list.js"
 import { Action } from "./Action.js"
 import { ValidationReport } from "./ValidationReport.js"
@@ -121,8 +121,8 @@ export class ManifestEntry extends TermWrapper {
         }
 
         const isReport =
-            this.dataset.match(result as Quad_Subject, this.factory.namedNode(RDF.type), this.factory.namedNode(SH.ValidationReport)).size > 0 ||
-            this.dataset.match(result as Quad_Subject, this.factory.namedNode(SH.conforms)).size > 0
+            this.dataset.match(result as Quad_Subject, this.factory.namedNode(RDF.type), this.factory.namedNode(SHACL.ValidationReport)).size > 0 ||
+            this.dataset.match(result as Quad_Subject, this.factory.namedNode(SHACL.conforms)).size > 0
 
         return isReport ? new ValidationReport(result, this.dataset, this.factory) : undefined
     }

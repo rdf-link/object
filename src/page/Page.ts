@@ -1,0 +1,228 @@
+import {
+    type ILangString,
+    LiteralAs,
+    LiteralFrom,
+    Mapping,
+    NamedNodeAs,
+    NamedNodeFrom,
+    OptionalAs,
+    OptionalFrom,
+    SetFrom,
+    TermAs,
+    TermFrom,
+} from "@rdfjs/wrapper"
+import { PAGE, RDF } from "@rdf-link/vocabulary"
+import { setList } from "../internal/list.js"
+import { PageContribution } from "./PageContribution.js"
+import { PageProperties } from "./PageProperties.js"
+import { PageSeries } from "./PageSeries.js"
+
+/**
+ * A web page described with RDF Link terms (`page:Page`), such as a `page:Article`, `page:Collection` or `page:Documentation`.
+ *
+ * @see https://ns.rdf.link/page/Page
+ */
+export class Page extends PageProperties {
+    /**
+     * The IRIs of the types of the page (`rdf:type`), such as `page:Article`.
+     */
+    get types(): Set<string> {
+        return SetFrom.subjectPredicate(this, RDF.type, NamedNodeAs.string, NamedNodeFrom.string)
+    }
+
+    /**
+     * The address of the page (`page:url`), an `xsd:anyURI`, in full or as a path on its site, such as `/about`.
+     */
+    get url(): string | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.url, LiteralAs.string)
+    }
+
+    set url(value: string | undefined) {
+        OptionalAs.object(this, PAGE.url, value, LiteralFrom.anyUriString)
+    }
+
+    /**
+     * The version number of the page (`page:version`), such as `1.0`.
+     */
+    get version(): string | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.version, LiteralAs.string)
+    }
+
+    set version(value: string | undefined) {
+        OptionalAs.object(this, PAGE.version, value, LiteralFrom.string)
+    }
+
+    /**
+     * When the page was created (`page:dateCreated`), which can be before it was first published. Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime`.
+     */
+    get dateCreated(): Date | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.dateCreated, LiteralAs.date)
+    }
+
+    set dateCreated(value: Date | undefined) {
+        OptionalAs.object(this, PAGE.dateCreated, value, LiteralFrom.dateTime)
+    }
+
+    /**
+     * When the page was first published (`page:dateIssued`). Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime`.
+     */
+    get dateIssued(): Date | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.dateIssued, LiteralAs.date)
+    }
+
+    set dateIssued(value: Date | undefined) {
+        OptionalAs.object(this, PAGE.dateIssued, value, LiteralFrom.dateTime)
+    }
+
+    /**
+     * When the page was last changed (`page:dateModified`). Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime`.
+     */
+    get dateModified(): Date | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.dateModified, LiteralAs.date)
+    }
+
+    set dateModified(value: Date | undefined) {
+        OptionalAs.object(this, PAGE.dateModified, value, LiteralFrom.dateTime)
+    }
+
+    /**
+     * When the page was first referenced by a site (`page:dateReferenced`), such as when it was bookmarked. Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime`.
+     */
+    get dateReferenced(): Date | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.dateReferenced, LiteralAs.date)
+    }
+
+    set dateReferenced(value: Date | undefined) {
+        OptionalAs.object(this, PAGE.dateReferenced, value, LiteralFrom.dateTime)
+    }
+
+    /**
+     * Whether the reader of the page has bookmarked it (`page:bookmarked`).
+     */
+    get bookmarked(): boolean | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.bookmarked, LiteralAs.boolean)
+    }
+
+    set bookmarked(value: boolean | undefined) {
+        OptionalAs.object(this, PAGE.bookmarked, value, LiteralFrom.boolean)
+    }
+
+    /**
+     * The IRI of the icon that stands for the page in links to it (`page:icon`).
+     */
+    get icon(): string | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.icon, NamedNodeAs.string)
+    }
+
+    set icon(value: string | undefined) {
+        OptionalAs.object(this, PAGE.icon, value, NamedNodeFrom.string)
+    }
+
+    /**
+     * The IRI of the image that represents the page (`page:image`), such as in link previews.
+     */
+    get image(): string | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.image, NamedNodeAs.string)
+    }
+
+    set image(value: string | undefined) {
+        OptionalAs.object(this, PAGE.image, value, NamedNodeFrom.string)
+    }
+
+    /**
+     * The texts that describe the page's image to those who can't see it (`page:imageDescription`), by language tag, such as `en`.
+     */
+    get imageDescription(): Map<string, string> {
+        return Mapping.languageDictionary(this, PAGE.imageDescription, LiteralAs.langTuple, LiteralFrom.langTuple)
+    }
+
+    /**
+     * The words or phrases for the subjects of the page (`page:tag`), each with its language tag. A page can have several in one language.
+     */
+    get tags(): Set<ILangString> {
+        return SetFrom.subjectPredicate(this, PAGE.tag, LiteralAs.langString, LiteralFrom.langString)
+    }
+
+    /**
+     * The IRIs of the things the page is about (`page:about`), such as Wikidata entries.
+     */
+    get about(): Set<string> {
+        return SetFrom.subjectPredicate(this, PAGE.about, NamedNodeAs.string, NamedNodeFrom.string)
+    }
+
+    /**
+     * The IRIs of the resources the page cites (`page:citation`).
+     */
+    get citations(): Set<string> {
+        return SetFrom.subjectPredicate(this, PAGE.citation, NamedNodeAs.string, NamedNodeFrom.string)
+    }
+
+    /**
+     * The IRIs of the scripts the page loads (`page:script`).
+     */
+    get scripts(): Set<string> {
+        return SetFrom.subjectPredicate(this, PAGE.script, NamedNodeAs.string, NamedNodeFrom.string)
+    }
+
+    /**
+     * The contributions to the page by others than its author (`page:contribution`).
+     */
+    get contributions(): Set<PageContribution> {
+        return SetFrom.subjectPredicate(this, PAGE.contribution, TermAs.instance(PageContribution), TermFrom.instance)
+    }
+
+    /**
+     * The pages above the page in its site's hierarchy, from the highest to the one directly above it (`page:parent`), or `undefined` if it has no list of parents.
+     */
+    get parents(): Page[] | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.parent, TermAs.list(this, PAGE.parent, TermAs.instance(Page), TermFrom.instance))
+    }
+
+    set parents(value: Page[] | undefined) {
+        setList(this, PAGE.parent, value, TermAs.instance(Page), TermFrom.instance)
+    }
+
+    /**
+     * The series the page is part of (`page:series`).
+     */
+    get series(): PageSeries | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.series, TermAs.instance(PageSeries))
+    }
+
+    set series(value: PageSeries | undefined) {
+        OptionalAs.object(this, PAGE.series, value, TermFrom.instance)
+    }
+
+    /**
+     * The pages related to the page, on the same site or another (`page:related`).
+     */
+    get related(): Set<Page> {
+        return SetFrom.subjectPredicate(this, PAGE.related, TermAs.instance(Page), TermFrom.instance)
+    }
+
+    /**
+     * The pages with the same content in another language (`page:translation`).
+     *
+     * The property is symmetric, but only the translations stated on this page are read.
+     */
+    get translations(): Set<Page> {
+        return SetFrom.subjectPredicate(this, PAGE.translation, TermAs.instance(Page), TermFrom.instance)
+    }
+
+    /**
+     * The earlier versions of the page (`page:priorVersion`).
+     */
+    get priorVersions(): Set<Page> {
+        return SetFrom.subjectPredicate(this, PAGE.priorVersion, TermAs.instance(Page), TermFrom.instance)
+    }
+
+    /**
+     * The pages that replace the page (`page:isReplacedBy`), such as when it is archived.
+     *
+     * @remarks
+     * Named `replacedBy` because a name that starts with `is` reads as a boolean.
+     */
+    get replacedBy(): Set<Page> {
+        return SetFrom.subjectPredicate(this, PAGE.isReplacedBy, TermAs.instance(Page), TermFrom.instance)
+    }
+}

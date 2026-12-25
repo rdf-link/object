@@ -3,7 +3,7 @@ import assert from "node:assert"
 import { describe, it } from "node:test"
 
 import { Manifest, ManifestDataset, ManifestEntry } from "@rdf-link/object"
-import { SH, SHT } from "@rdf-link/vocabulary"
+import { SHACL, SHT } from "@rdf-link/vocabulary"
 
 const base = "https://example.org/tests/"
 
@@ -224,7 +224,7 @@ describe("ValidationReport", () => {
         assert.equal(result.focusNode.value, "7")
         assert.equal(result.resultValue?.value, "7")
         assert.equal(result.resultPath, undefined)
-        assert.equal(result.resultSeverity, SH.Violation)
+        assert.equal(result.resultSeverity, SHACL.Violation)
         assert.equal(result.sourceConstraintComponent, "http://www.w3.org/ns/shacl#MinInclusiveConstraintComponent")
         assert.equal(result.sourceShape?.value, "http://datashapes.org/sh/tests/core/node/minInclusive-001.test#TestShape")
         assert.equal(result.sourceConstraint, undefined)
@@ -243,7 +243,7 @@ describe("ValidationReport", () => {
         assert.equal(results.length, 2)
         assert.equal(results[0]?.resultPath?.termType, "BlankNode")
         assert.equal(results[1]?.resultPath?.value, "http://example.org/property1")
-        assert.equal(results[1]?.resultSeverity, SH.Warning)
+        assert.equal(results[1]?.resultSeverity, SHACL.Warning)
     })
 
     it("sets conformance", () => {

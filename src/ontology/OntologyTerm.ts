@@ -9,7 +9,7 @@ import {
     SetFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
-import { OWL, RDF, RDFS, SH } from "@rdf-link/vocabulary"
+import { OWL, RDF, RDFS, SHACL } from "@rdf-link/vocabulary"
 
 /**
  * The types of classes.
@@ -30,7 +30,7 @@ const propertyTypes: readonly string[] = [
 /**
  * The types of shapes.
  */
-const shapeTypes: readonly string[] = [SH.NodeShape, SH.PropertyShape]
+const shapeTypes: readonly string[] = [SHACL.NodeShape, SHACL.PropertyShape]
 
 /**
  * Something an ontology defines (`rdfs:isDefinedBy`), such as a class, a property, a named individual or a shape.

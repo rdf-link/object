@@ -16,6 +16,8 @@ Each mapping is a module that can be imported on its own, or from the package ro
 | [`@rdf-link/object/manifest`](#shacl-test-manifest) | [SHACL test suite manifests](https://w3c.github.io/data-shapes/data-shapes-test-suite/#test-cases-format-and-process), for [SHACL 1.0](https://github.com/w3c/data-shapes/tree/gh-pages/data-shapes-test-suite) and [SHACL 1.2](https://github.com/w3c/data-shapes/tree/gh-pages/shacl12-test-suite) |
 | [`@rdf-link/object/earl`](#earl-implementation-report) | [EARL](https://www.w3.org/TR/EARL10-Schema/) implementation reports, such as [SHACL implementation reports](https://w3c.github.io/data-shapes/data-shapes-test-suite/#implementation-reports) |
 | [`@rdf-link/object/ontology`](#rdf-link-ontology) | descriptions of [RDF Link ontologies](https://ns.rdf.link/ontology/), as checked by the [RDF Link ontology shapes](https://shapes.rdf.link/ontology/) |
+| [`@rdf-link/object/page`](#rdf-link-page) | web pages described with the [RDF Link page ontology](https://ns.rdf.link/page/) |
+| [`@rdf-link/object/site`](#rdf-link-site) | websites described with the [RDF Link site ontology](https://ns.rdf.link/site/) |
 
 ### SHACL test manifest
 
@@ -139,6 +141,61 @@ The terms of an ontology are the nodes other than the ontology itself whose `rdf
 | `shapes` | `sh:NodeShape`, `sh:PropertyShape` |
 
 A term can be in more than one, or in none: `terms` lists them all.
+
+
+### RDF Link page
+
+| Class | Maps |
+| --- | --- |
+| `Page` | `page:Page`, with `rdf:type` (as `types`), `page:url`, `page:version`, `page:dateCreated`, `page:dateIssued`, `page:dateModified`, `page:dateReferenced`, `page:bookmarked`, `page:icon`, `page:image`, `page:imageDescription` (by language tag), `page:tag`, `page:about`, `page:citation`, `page:script`, `page:contribution`, `page:parent`, `page:series`, `page:related`, `page:translation`, `page:priorVersion`, `page:isReplacedBy` (as `replacedBy`), and those of `PageProperties` |
+| `PageProperties` | the properties that a page shares with the defaults of a site: `page:title` and `page:description` (each by language tag), `page:author`, `page:language` (as `languageTag`), `page:status`, `page:headingStyle`, `page:outlineMinLevel`, `page:outlineMaxLevel`, `page:published`, `page:inFeed`, `page:inSearch` and `page:inSitemap` |
+| `Collection` | `page:Collection`, a `Page` with `page:memberType` |
+| `PageSeries` | `page:PageSeries`, with `page:title` and `page:description` (each by language tag), and `page:page` (as `pages`, in order) |
+| `PageContribution` | `page:PageContribution`, with `page:author` and `page:description` (by language tag) |
+| `Author` | `page:Author`, with `page:authorName` (as `name`), `page:authorBio` (as `bio`, by language tag), `page:authorPicture` (as `picture`) and `page:authorLink` (as `links`) |
+| `PageDataset` | a dataset of pages (instances of `page:Page` or its subclasses, subjects of any property whose domain is one of them, such as `page:url`, and objects of `page:translation`), collections, series, authors and contributions |
+
+```ts
+import { DataFactory, Parser, Store } from "n3"
+import { PageDataset } from "@rdf-link/object/page"
+import { PAGE } from "@rdf-link/vocabulary"
+
+const store = new Store()
+store.addQuads(new Parser({ baseIRI: siteIri }).parse(pagesTurtle))
+
+for (const page of new PageDataset(store, DataFactory).pages) {
+    if (page.types.has(PAGE.Article)) {
+        console.log(page.url, page.title.get("en"), page.author?.name, page.dateIssued)
+    }
+}
+```
+
+
+### RDF Link site
+
+| Class | Maps |
+| --- | --- |
+| `Site` | `site:Site`, with `site:url`, `site:title`, `site:description` and `site:imageDescription` (each by language tag), `site:author`, `site:copyrightNotice`, `site:codeLicense`, `site:repository`, `site:favicon`, `site:touchIcon`, `site:logo`, `site:image`, `site:themeColor`, `site:stylesheet`, `site:disallowedUserAgent`, `site:headerNavigation`, `site:footerNavigation` and `site:searchFilter` (each in order), `site:defaults`, `site:page`, `site:feed`, `site:notFoundPage`, `site:robots` and `site:link` |
+| `Defaults` | `site:Defaults`, with `site:pageType` and the `PageProperties` that pages take when they don't set them |
+| `SiteDataset` | a dataset of sites (instances of `site:Site`, and subjects of any property whose domain it is, such as `site:url`) and defaults (instances of `site:Defaults`, subjects of `site:pageType` and objects of `site:defaults`) |
+
+Pages, collections and authors are those of the [page mapping](#rdf-link-page). Reading a page does not apply the defaults of its site.
+
+```ts
+import { DataFactory, Parser, Store } from "n3"
+import { SiteDataset } from "@rdf-link/object/site"
+
+const store = new Store()
+store.addQuads(new Parser({ baseIRI: siteIri }).parse(siteTurtle))
+
+for (const site of new SiteDataset(store, DataFactory).sites) {
+    console.log(site.title.get("en"), site.url)
+
+    for (const link of site.headerNavigation ?? []) {
+        console.log(link.title.get("en"), link.url)
+    }
+}
+```
 
 
 ## Vocabulary

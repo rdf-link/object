@@ -19,6 +19,14 @@
     "./ontology": {
       "types": "./dist/ontology/mod.d.ts",
       "default": "./dist/ontology/mod.js"
+    },
+    "./page": {
+      "types": "./dist/page/mod.d.ts",
+      "default": "./dist/page/mod.js"
+    },
+    "./site": {
+      "types": "./dist/site/mod.d.ts",
+      "default": "./dist/site/mod.js"
     }
   },
   "sideEffects": false,
@@ -55,7 +63,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@rdf-link/vocabulary": "^0.11.0",
+    "@rdf-link/vocabulary": "^0.15.0",
     "@rdfjs/types": "^2",
     "@rdfjs/wrapper": "^0.35.0"
   },
