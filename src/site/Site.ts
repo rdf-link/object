@@ -15,10 +15,12 @@ import {
 } from "@rdfjs/wrapper"
 import { SITE } from "@rdf-link/vocabulary"
 import { setList } from "../internal/list.js"
-import { siteLink } from "../internal/siteLink.js"
+import { File } from "../file/File.js"
 import { Author } from "../page/Author.js"
-import { Collection } from "../page/Collection.js"
+import { FeedPage } from "../page/FeedPage.js"
+import { Link } from "../page/Link.js"
 import { Page } from "../page/Page.js"
+import { RobotsPage } from "../page/RobotsPage.js"
 import { Defaults } from "./Defaults.js"
 
 /**
@@ -53,14 +55,10 @@ export class Site extends TermWrapper {
     }
 
     /**
-     * The author of the site (`site:author`).
+     * The authors of the site (`site:author`).
      */
-    get author(): Author | undefined {
-        return OptionalFrom.subjectPredicate(this, SITE.author, TermAs.instance(Author))
-    }
-
-    set author(value: Author | undefined) {
-        OptionalAs.object(this, SITE.author, value, TermFrom.instance)
+    get authors(): Set<Author> {
+        return SetFrom.subjectPredicate(this, SITE.author, TermAs.instance(Author), TermFrom.instance)
     }
 
     /**
@@ -97,47 +95,47 @@ export class Site extends TermWrapper {
     }
 
     /**
-     * The IRI of the icon that browsers show for the site (`site:favicon`), such as in its tabs.
+     * The icon that browsers show for the site (`site:favicon`), such as in its tabs.
      */
-    get favicon(): string | undefined {
-        return OptionalFrom.subjectPredicate(this, SITE.favicon, NamedNodeAs.string)
+    get favicon(): File | undefined {
+        return OptionalFrom.subjectPredicate(this, SITE.favicon, TermAs.instance(File))
     }
 
-    set favicon(value: string | undefined) {
-        OptionalAs.object(this, SITE.favicon, value, NamedNodeFrom.string)
+    set favicon(value: File | undefined) {
+        OptionalAs.object(this, SITE.favicon, value, TermFrom.instance)
     }
 
     /**
-     * The IRI of the icon that stands for the site on the home screen of a device (`site:touchIcon`).
+     * The icon that stands for the site on the home screen of a device (`site:touchIcon`).
      */
-    get touchIcon(): string | undefined {
-        return OptionalFrom.subjectPredicate(this, SITE.touchIcon, NamedNodeAs.string)
+    get touchIcon(): File | undefined {
+        return OptionalFrom.subjectPredicate(this, SITE.touchIcon, TermAs.instance(File))
     }
 
-    set touchIcon(value: string | undefined) {
-        OptionalAs.object(this, SITE.touchIcon, value, NamedNodeFrom.string)
+    set touchIcon(value: File | undefined) {
+        OptionalAs.object(this, SITE.touchIcon, value, TermFrom.instance)
     }
 
     /**
-     * The IRI of the logo of the site (`site:logo`).
+     * The logo of the site (`site:logo`).
      */
-    get logo(): string | undefined {
-        return OptionalFrom.subjectPredicate(this, SITE.logo, NamedNodeAs.string)
+    get logo(): File | undefined {
+        return OptionalFrom.subjectPredicate(this, SITE.logo, TermAs.instance(File))
     }
 
-    set logo(value: string | undefined) {
-        OptionalAs.object(this, SITE.logo, value, NamedNodeFrom.string)
+    set logo(value: File | undefined) {
+        OptionalAs.object(this, SITE.logo, value, TermFrom.instance)
     }
 
     /**
-     * The IRI of the image that represents the site, and its homepage when it has none (`site:image`).
+     * The image that represents the site, and its homepage when it has none (`site:image`).
      */
-    get image(): string | undefined {
-        return OptionalFrom.subjectPredicate(this, SITE.image, NamedNodeAs.string)
+    get image(): File | undefined {
+        return OptionalFrom.subjectPredicate(this, SITE.image, TermAs.instance(File))
     }
 
-    set image(value: string | undefined) {
-        OptionalAs.object(this, SITE.image, value, NamedNodeFrom.string)
+    set image(value: File | undefined) {
+        OptionalAs.object(this, SITE.image, value, TermFrom.instance)
     }
 
     /**
@@ -159,17 +157,10 @@ export class Site extends TermWrapper {
     }
 
     /**
-     * The IRIs of the stylesheets that every page of the site loads (`site:stylesheet`).
+     * The stylesheets that every page of the site loads (`site:stylesheet`).
      */
-    get stylesheets(): Set<string> {
-        return SetFrom.subjectPredicate(this, SITE.stylesheet, NamedNodeAs.string, NamedNodeFrom.string)
-    }
-
-    /**
-     * The names of the crawlers that the site asks not to visit it (`site:disallowedUserAgent`), such as `GPTBot`.
-     */
-    get disallowedUserAgents(): Set<string> {
-        return SetFrom.subjectPredicate(this, SITE.disallowedUserAgent, LiteralAs.string, LiteralFrom.string)
+    get stylesheets(): Set<File> {
+        return SetFrom.subjectPredicate(this, SITE.stylesheet, TermAs.instance(File), TermFrom.instance)
     }
 
     /**
@@ -224,11 +215,11 @@ export class Site extends TermWrapper {
     /**
      * The feed of the site, which lists its latest pages for feed readers (`site:feed`).
      */
-    get feed(): Collection | undefined {
-        return OptionalFrom.subjectPredicate(this, SITE.feed, TermAs.instance(Collection))
+    get feed(): FeedPage | undefined {
+        return OptionalFrom.subjectPredicate(this, SITE.feed, TermAs.instance(FeedPage))
     }
 
-    set feed(value: Collection | undefined) {
+    set feed(value: FeedPage | undefined) {
         OptionalAs.object(this, SITE.feed, value, TermFrom.instance)
     }
 
@@ -246,18 +237,25 @@ export class Site extends TermWrapper {
     /**
      * The file that tells crawlers which parts of the site they may visit (`site:robots`).
      */
-    get robots(): Page | undefined {
-        return OptionalFrom.subjectPredicate(this, SITE.robots, TermAs.instance(Page))
+    get robots(): RobotsPage | undefined {
+        return OptionalFrom.subjectPredicate(this, SITE.robots, TermAs.instance(RobotsPage))
     }
 
-    set robots(value: Page | undefined) {
+    set robots(value: RobotsPage | undefined) {
         OptionalAs.object(this, SITE.robots, value, TermFrom.instance)
+    }
+
+    /**
+     * The files that the site publishes besides its pages (`site:asset`), such as images.
+     */
+    get assets(): Set<File> {
+        return SetFrom.subjectPredicate(this, SITE.asset, TermAs.instance(File), TermFrom.instance)
     }
 
     /**
      * The pages the site refers to, on the same site or another (`site:link`).
      */
-    get links(): Set<Page> {
-        return SetFrom.subjectPredicate(this, siteLink, TermAs.instance(Page), TermFrom.instance)
+    get links(): Set<Link> {
+        return SetFrom.subjectPredicate(this, SITE.link, TermAs.instance(Link), TermFrom.instance)
     }
 }

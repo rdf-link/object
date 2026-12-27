@@ -1,3 +1,4 @@
+import type { Quad_Object, Quad_Subject } from "@rdfjs/types"
 import {
     LiteralAs,
     LiteralFrom,
@@ -9,9 +10,13 @@ import {
     RequiredAs,
     RequiredFrom,
     SetFrom,
+    TermAs,
+    TermFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
 import { PAGE } from "@rdf-link/vocabulary"
+import { File } from "../file/File.js"
+import { distinct } from "../internal/distinct.js"
 
 /**
  * The author of a page, contribution or site (`page:Author`).
@@ -38,14 +43,14 @@ export class Author extends TermWrapper {
     }
 
     /**
-     * The IRI of the profile picture of the author (`page:authorPicture`).
+     * The profile picture of the author (`page:authorPicture`).
      */
-    get picture(): string | undefined {
-        return OptionalFrom.subjectPredicate(this, PAGE.authorPicture, NamedNodeAs.string)
+    get picture(): File | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.authorPicture, TermAs.instance(File))
     }
 
-    set picture(value: string | undefined) {
-        OptionalAs.object(this, PAGE.authorPicture, value, NamedNodeFrom.string)
+    set picture(value: File | undefined) {
+        OptionalAs.object(this, PAGE.authorPicture, value, TermFrom.instance)
     }
 
     /**
@@ -53,5 +58,18 @@ export class Author extends TermWrapper {
      */
     get links(): Set<string> {
         return SetFrom.subjectPredicate(this, PAGE.authorLink, NamedNodeAs.string, NamedNodeFrom.string)
+    }
+
+    /**
+     * What the author is the author of, such as pages and contributions to them: the subjects of `page:author`, and the values of its inverse, `page:authorOf`.
+     */
+    get authorOf(): Iterable<TermWrapper> {
+        const { dataset, factory } = this
+        const wrap = (node: Quad_Subject | Quad_Object) => new TermWrapper(node, dataset, factory)
+
+        return distinct([
+            [...dataset.match(undefined, factory.namedNode(PAGE.author), this as Quad_Object)].map(quad => wrap(quad.subject)),
+            [...dataset.match(this as Quad_Subject, factory.namedNode(PAGE.authorOf))].map(quad => wrap(quad.object)),
+        ])
     }
 }

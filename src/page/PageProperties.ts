@@ -6,15 +6,17 @@ import {
     NamedNodeFrom,
     OptionalAs,
     OptionalFrom,
+    SetFrom,
     TermAs,
     TermFrom,
     TermWrapper,
 } from "@rdfjs/wrapper"
-import { PAGE } from "@rdf-link/vocabulary"
+import { FILE, PAGE } from "@rdf-link/vocabulary"
+import { Format } from "../file/Format.js"
 import { Author } from "./Author.js"
 
 /**
- * The properties that a page shares with the defaults of a site: those of the page ontology that have no domain.
+ * The properties that a page shares with the defaults of a site: those of the page ontology that have no domain, and the formats of a page.
  *
  * Each is `undefined` or empty when it is not set, for instance because a page leaves it to the defaults of its site.
  *
@@ -36,14 +38,17 @@ export class PageProperties extends TermWrapper {
     }
 
     /**
-     * The author (`page:author`).
+     * The authors (`page:author`).
      */
-    get author(): Author | undefined {
-        return OptionalFrom.subjectPredicate(this, PAGE.author, TermAs.instance(Author))
+    get authors(): Set<Author> {
+        return SetFrom.subjectPredicate(this, PAGE.author, TermAs.instance(Author), TermFrom.instance)
     }
 
-    set author(value: Author | undefined) {
-        OptionalAs.object(this, PAGE.author, value, TermFrom.instance)
+    /**
+     * The formats a page is available in (`file:format`), such as `file:Html` and `file:Turtle`. One that is also a file, such as a feed, has one.
+     */
+    get formats(): Set<Format> {
+        return SetFrom.subjectPredicate(this, FILE.format, TermAs.instance(Format), TermFrom.instance)
     }
 
     /**

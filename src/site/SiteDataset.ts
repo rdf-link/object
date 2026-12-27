@@ -1,7 +1,6 @@
 import { DatasetWrapper } from "@rdfjs/wrapper"
 import { SITE } from "@rdf-link/vocabulary"
 import { distinct } from "../internal/distinct.js"
-import { siteLink } from "../internal/siteLink.js"
 import { Defaults } from "./Defaults.js"
 import { Site } from "./Site.js"
 
@@ -9,19 +8,19 @@ import { Site } from "./Site.js"
  * The properties whose domain is `site:Site`.
  */
 const siteProperties = [
+    SITE.asset,
     SITE.author,
     SITE.codeLicense,
     SITE.copyrightNotice,
     SITE.defaults,
     SITE.description,
-    SITE.disallowedUserAgent,
     SITE.favicon,
     SITE.feed,
     SITE.footerNavigation,
     SITE.headerNavigation,
     SITE.image,
     SITE.imageDescription,
-    siteLink,
+    SITE.link,
     SITE.logo,
     SITE.notFoundPage,
     SITE.page,

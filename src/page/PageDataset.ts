@@ -10,25 +10,29 @@ import { PageSeries } from "./PageSeries.js"
 /**
  * `page:Page` and its subclasses.
  */
-const pageTypes = [PAGE.Page, PAGE.Article, PAGE.Collection, PAGE.Documentation]
+const pageTypes = [PAGE.Page, PAGE.Article, PAGE.CollectionPage, PAGE.Documentation, PAGE.FeedPage, PAGE.Link, PAGE.RobotsPage]
 
 /**
- * The properties whose domain is `page:Page` or `page:Collection`.
+ * The properties whose domain is `page:Page` or one of its subclasses.
  */
 const pageProperties = [
     PAGE.about,
+    PAGE.allowedUserAgent,
     PAGE.bookmarked,
     PAGE.citation,
+    PAGE.collection,
+    PAGE.content,
     PAGE.contribution,
     PAGE.dateCreated,
     PAGE.dateIssued,
     PAGE.dateModified,
     PAGE.dateReferenced,
+    PAGE.disallowedUserAgent,
     PAGE.icon,
     PAGE.image,
     PAGE.imageDescription,
     PAGE.isReplacedBy,
-    PAGE.memberType,
+    PAGE.pageSize,
     PAGE.parent,
     PAGE.priorVersion,
     PAGE.related,
@@ -36,7 +40,6 @@ const pageProperties = [
     PAGE.series,
     PAGE.tag,
     PAGE.translation,
-    PAGE.url,
     PAGE.version,
 ]
 
@@ -47,9 +50,9 @@ const pageProperties = [
  */
 export class PageDataset extends DatasetWrapper {
     /**
-     * The pages in the dataset: instances of `page:Page`, `page:Article`, `page:Collection` or `page:Documentation`, subjects of any property whose domain is one of them, such as `page:url`, and objects of `page:translation`.
+     * The pages in the dataset: instances of `page:Page` or one of its subclasses, such as `page:Article`, subjects of any property whose domain is one of them, such as `page:dateIssued`, and objects of `page:translation`.
      *
-     * Properties without a domain, such as `page:title`, are not enough to find a page, as series, contributions and the defaults of a site can have them too.
+     * Properties without a domain, such as `page:title` or `page:url`, are not enough to find a page, as collections, contributions and the defaults of a site can have them too.
      */
     get pages(): Iterable<Page> {
         return distinct([
@@ -60,12 +63,15 @@ export class PageDataset extends DatasetWrapper {
     }
 
     /**
-     * The collections in the dataset: instances of `page:Collection`, and subjects of `page:memberType`.
+     * The collections in the dataset: the series, instances of `page:Collection`, subjects of `page:member` and `page:memberType`, and objects of `page:collection`.
      */
     get collections(): Iterable<Collection> {
         return distinct([
+            this.series,
             this.instancesOf(PAGE.Collection, Collection),
+            this.subjectsOf(PAGE.member, Collection),
             this.subjectsOf(PAGE.memberType, Collection),
+            this.objectsOf(PAGE.collection, Collection),
         ])
     }
 
@@ -81,7 +87,7 @@ export class PageDataset extends DatasetWrapper {
     }
 
     /**
-     * The authors in the dataset: instances of `page:Author`, subjects of `page:authorName`, `page:authorBio`, `page:authorLink` or `page:authorPicture`, and objects of `page:author`.
+     * The authors in the dataset: instances of `page:Author`, subjects of `page:authorName`, `page:authorBio`, `page:authorLink`, `page:authorOf` or `page:authorPicture`, and objects of `page:author`.
      */
     get authors(): Iterable<Author> {
         return distinct([
@@ -89,6 +95,7 @@ export class PageDataset extends DatasetWrapper {
             this.subjectsOf(PAGE.authorName, Author),
             this.subjectsOf(PAGE.authorBio, Author),
             this.subjectsOf(PAGE.authorLink, Author),
+            this.subjectsOf(PAGE.authorOf, Author),
             this.subjectsOf(PAGE.authorPicture, Author),
             this.objectsOf(PAGE.author, Author),
         ])

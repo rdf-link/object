@@ -10,6 +10,7 @@ const base = "https://example.org/"
 
 const example = `
 base <https://example.org/>
+prefix file: <https://ns.rdf.link/file/>
 prefix page: <https://ns.rdf.link/page/>
 prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 prefix site: <https://ns.rdf.link/site/>
@@ -20,7 +21,7 @@ prefix xsd: <http://www.w3.org/2001/XMLSchema#>
     site:url "https://example.org"^^xsd:anyURI ;
     site:title "Bakery"@en, "Boulangerie"@fr ;
     site:description "All about bread."@en ;
-    site:author <#alex> ;
+    site:author <#alex>, <#sam> ;
     site:copyrightNotice "© 2026 Alex Martin" ;
     site:codeLicense <https://spdx.org/licenses/MIT> ;
     site:repository <https://example.com/repository> ;
@@ -31,21 +32,24 @@ prefix xsd: <http://www.w3.org/2001/XMLSchema#>
     site:imageDescription "A bakery."@en ;
     site:themeColor "#0f4b69" ;
     site:stylesheet <a.css>, <b.css> ;
-    site:disallowedUserAgent "GPTBot", "CCBot" ;
     site:headerNavigation ( <articles> <about> ) ;
     site:footerNavigation ( <feed.xml> ) ;
     site:searchFilter ( rdf:type page:author page:tag ) ;
-    site:defaults [ page:inFeed false ; page:language "en" ], [ site:pageType page:Article ; page:inFeed true ] ;
+    site:defaults [ page:inFeed false ; page:language "en" ; file:format file:Html, file:Turtle ], [ site:pageType page:Article ; page:inFeed true ] ;
     site:page <about>, <articles> ;
     site:feed <feed.xml> ;
     site:notFoundPage <404> ;
     site:robots <robots.txt> ;
+    site:asset <logo.svg>, <photo.jpg> ;
     site:link <https://example.com/friend> ;
 .
 
 <#alex> page:authorName "Alex Martin" .
+<#sam> page:authorName "Sam Jones" .
 <about> page:title "About"@en .
-<feed.xml> page:memberType page:Article .
+<robots.txt> page:disallowedUserAgent "GPTBot", "CCBot" .
+<feed.xml> page:collection <#articles> .
+<#articles> page:memberType page:Article .
 
 # Without a type
 <#other> site:title "Other"@en .
@@ -72,7 +76,7 @@ describe("Site", () => {
         assert.equal(s.url, "https://example.org")
         assert.deepEqual(Object.fromEntries(s.title), { en: "Bakery", fr: "Boulangerie" })
         assert.equal(s.description.get("en"), "All about bread.")
-        assert.equal(s.author?.name, "Alex Martin")
+        assert.deepEqual([...s.authors].map(author => author.name), ["Alex Martin", "Sam Jones"])
         assert.equal(s.copyrightNotice, "© 2026 Alex Martin")
         assert.equal(s.codeLicense, "https://spdx.org/licenses/MIT")
         assert.equal(s.repository, "https://example.com/repository")
@@ -81,13 +85,13 @@ describe("Site", () => {
     it("reads its appearance", () => {
         const s = site()
 
-        assert.equal(s.favicon, `${base}favicon.svg`)
-        assert.equal(s.touchIcon, `${base}touch.png`)
-        assert.equal(s.logo, `${base}logo.svg`)
-        assert.equal(s.image, `${base}image.jpg`)
+        assert.equal(s.favicon?.value, `${base}favicon.svg`)
+        assert.equal(s.touchIcon?.value, `${base}touch.png`)
+        assert.equal(s.logo?.value, `${base}logo.svg`)
+        assert.equal(s.image?.value, `${base}image.jpg`)
         assert.equal(s.imageDescription.get("en"), "A bakery.")
         assert.equal(s.themeColor, "#0f4b69")
-        assert.deepEqual([...s.stylesheets].sort(), [`${base}a.css`, `${base}b.css`])
+        assert.deepEqual(iris(s.stylesheets).sort(), ["a.css", "b.css"])
     })
 
     it("reads its lists in order", () => {
@@ -103,11 +107,12 @@ describe("Site", () => {
         const s = site()
 
         assert.deepEqual(iris(s.pages).sort(), ["about", "articles"])
-        assert.deepEqual([...s.feed?.memberTypes ?? []], [PAGE.Article])
+        assert.deepEqual([...s.feed?.collections ?? []].flatMap(collection => [...collection.memberTypes]), [PAGE.Article])
         assert.equal(s.notFoundPage?.value, `${base}404`)
         assert.equal(s.robots?.value, `${base}robots.txt`)
+        assert.deepEqual(iris(s.assets).sort(), ["logo.svg", "photo.jpg"])
         assert.deepEqual(iris(s.links), ["https://example.com/friend"])
-        assert.deepEqual([...s.disallowedUserAgents].sort(), ["CCBot", "GPTBot"])
+        assert.deepEqual([...s.robots?.disallowedUserAgents ?? []].sort(), ["CCBot", "GPTBot"])
     })
 
     it("reads its defaults, for every page or one type", () => {
@@ -118,6 +123,7 @@ describe("Site", () => {
         assert.equal(defaults.length, 2)
         assert.equal(all?.inFeed, false)
         assert.equal(all?.languageTag, "en")
+        assert.deepEqual(iris(all?.formats), ["https://ns.rdf.link/file/Html", "https://ns.rdf.link/file/Turtle"])
         assert.equal(articles?.inFeed, true)
         assert.equal(articles?.languageTag, undefined)
     })

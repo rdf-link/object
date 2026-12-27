@@ -16,8 +16,9 @@ Each mapping is a module that can be imported on its own, or from the package ro
 | [`@rdf-link/object/manifest`](#shacl-test-manifest) | [SHACL test suite manifests](https://w3c.github.io/data-shapes/data-shapes-test-suite/#test-cases-format-and-process), for [SHACL 1.0](https://github.com/w3c/data-shapes/tree/gh-pages/data-shapes-test-suite) and [SHACL 1.2](https://github.com/w3c/data-shapes/tree/gh-pages/shacl12-test-suite) |
 | [`@rdf-link/object/earl`](#earl-implementation-report) | [EARL](https://www.w3.org/TR/EARL10-Schema/) implementation reports, such as [SHACL implementation reports](https://w3c.github.io/data-shapes/data-shapes-test-suite/#implementation-reports) |
 | [`@rdf-link/object/ontology`](#rdf-link-ontology) | descriptions of [RDF Link ontologies](https://ns.rdf.link/ontology/), as checked by the [RDF Link ontology shapes](https://shapes.rdf.link/ontology/) |
-| [`@rdf-link/object/page`](#rdf-link-page) | web pages described with the [RDF Link page ontology](https://ns.rdf.link/page/) |
-| [`@rdf-link/object/site`](#rdf-link-site) | websites described with the [RDF Link site ontology](https://ns.rdf.link/site/) |
+| [`@rdf-link/object/file`](#rdf-link-file) | files and their formats, described with the [RDF Link file ontology](https://ns.rdf.link/file/), as checked by the [RDF Link file shapes](https://shapes.rdf.link/file/) |
+| [`@rdf-link/object/page`](#rdf-link-page) | web pages described with the [RDF Link page ontology](https://ns.rdf.link/page/), as checked by the [RDF Link page shapes](https://shapes.rdf.link/page/) |
+| [`@rdf-link/object/site`](#rdf-link-site) | websites described with the [RDF Link site ontology](https://ns.rdf.link/site/), as checked by the [RDF Link site shapes](https://shapes.rdf.link/site/) |
 
 ### SHACL test manifest
 
@@ -143,17 +144,30 @@ The terms of an ontology are the nodes other than the ontology itself whose `rdf
 A term can be in more than one, or in none: `terms` lists them all.
 
 
+### RDF Link file
+
+| Class | Maps |
+| --- | --- |
+| `File` | `file:File`, with `file:url` and `file:format` |
+| `Format` | `file:Format`, with `file:mediaType` and `file:extension` (as `extensions`) |
+| `FileDataset` | a dataset of files (instances of `file:File`, and subjects of `file:url`) and formats |
+
+
 ### RDF Link page
 
 | Class | Maps |
 | --- | --- |
-| `Page` | `page:Page`, with `rdf:type` (as `types`), `page:url`, `page:version`, `page:dateCreated`, `page:dateIssued`, `page:dateModified`, `page:dateReferenced`, `page:bookmarked`, `page:icon`, `page:image`, `page:imageDescription` (by language tag), `page:tag`, `page:about`, `page:citation`, `page:script`, `page:contribution`, `page:parent`, `page:series`, `page:related`, `page:translation`, `page:priorVersion`, `page:isReplacedBy` (as `replacedBy`), and those of `PageProperties` |
-| `PageProperties` | the properties that a page shares with the defaults of a site: `page:title` and `page:description` (each by language tag), `page:author`, `page:language` (as `languageTag`), `page:status`, `page:headingStyle`, `page:outlineMinLevel`, `page:outlineMaxLevel`, `page:published`, `page:inFeed`, `page:inSearch` and `page:inSitemap` |
-| `Collection` | `page:Collection`, a `Page` with `page:memberType` |
-| `PageSeries` | `page:PageSeries`, with `page:title` and `page:description` (each by language tag), and `page:page` (as `pages`, in order) |
+| `Page` | `page:Page`, with `rdf:type` (as `types`), `page:url`, `page:content`, `page:version`, `page:dateCreated`, `page:dateIssued`, `page:dateModified`, `page:dateReferenced`, `page:bookmarked`, `page:icon`, `page:image`, `page:imageDescription` (by language tag), `page:tag`, `page:about`, `page:citation`, `page:script`, `page:contribution`, `page:parent`, `page:series`, `page:related`, `page:translation`, `page:priorVersion`, `page:isReplacedBy` (as `replacedBy`), and those of `PageProperties` |
+| `PageProperties` | the properties that a page shares with the defaults of a site: `page:title` and `page:description` (each by language tag), `page:author` (as `authors`), `file:format` (as `formats`), `page:language` (as `languageTag`), `page:status`, `page:headingStyle`, `page:outlineMinLevel`, `page:outlineMaxLevel`, `page:published`, `page:inFeed`, `page:inSearch` and `page:inSitemap` |
+| `Collection` | `page:Collection`, which is not a page, with `page:title` and `page:description` (each by language tag), `page:memberType` (as `memberTypes`) and `page:member` (as `members`) |
+| `PageSeries` | `page:PageSeries`, a `Collection` with `page:page` (as `pages`, in order) |
+| `CollectionPage` | `page:CollectionPage`, a `Page` with `page:collection` and `page:pageSize` |
+| `FeedPage` | `page:FeedPage`, a `CollectionPage` that can have several `page:collection` (as `collections`) |
+| `Link` | `page:Link`, a `Page` that a site refers to |
+| `RobotsPage` | `page:RobotsPage`, a `Page` with `page:allowedUserAgent` and `page:disallowedUserAgent` (as `allowedUserAgents` and `disallowedUserAgents`) |
 | `PageContribution` | `page:PageContribution`, with `page:author` and `page:description` (by language tag) |
-| `Author` | `page:Author`, with `page:authorName` (as `name`), `page:authorBio` (as `bio`, by language tag), `page:authorPicture` (as `picture`) and `page:authorLink` (as `links`) |
-| `PageDataset` | a dataset of pages (instances of `page:Page` or its subclasses, subjects of any property whose domain is one of them, such as `page:url`, and objects of `page:translation`), collections, series, authors and contributions |
+| `Author` | `page:Author`, with `page:authorName` (as `name`), `page:authorBio` (as `bio`, by language tag), `page:authorPicture` (as `picture`), `page:authorLink` (as `links`) and `page:authorOf`, also read from the `page:author` of other things |
+| `PageDataset` | a dataset of pages (instances of `page:Page` or its subclasses, subjects of any property whose domain is one of them, such as `page:dateIssued`, and objects of `page:translation`), collections, which include series, series, authors and contributions |
 
 ```ts
 import { DataFactory, Parser, Store } from "n3"
@@ -165,7 +179,7 @@ store.addQuads(new Parser({ baseIRI: siteIri }).parse(pagesTurtle))
 
 for (const page of new PageDataset(store, DataFactory).pages) {
     if (page.types.has(PAGE.Article)) {
-        console.log(page.url, page.title.get("en"), page.author?.name, page.dateIssued)
+        console.log(page.url, page.title.get("en"), [...page.authors].map(author => author.name), page.dateIssued)
     }
 }
 ```
@@ -175,7 +189,7 @@ for (const page of new PageDataset(store, DataFactory).pages) {
 
 | Class | Maps |
 | --- | --- |
-| `Site` | `site:Site`, with `site:url`, `site:title`, `site:description` and `site:imageDescription` (each by language tag), `site:author`, `site:copyrightNotice`, `site:codeLicense`, `site:repository`, `site:favicon`, `site:touchIcon`, `site:logo`, `site:image`, `site:themeColor`, `site:stylesheet`, `site:disallowedUserAgent`, `site:headerNavigation`, `site:footerNavigation` and `site:searchFilter` (each in order), `site:defaults`, `site:page`, `site:feed`, `site:notFoundPage`, `site:robots` and `site:link` |
+| `Site` | `site:Site`, with `site:url`, `site:title`, `site:description` and `site:imageDescription` (each by language tag), `site:author` (as `authors`), `site:copyrightNotice`, `site:codeLicense`, `site:repository`, `site:favicon`, `site:touchIcon`, `site:logo`, `site:image`, `site:themeColor`, `site:stylesheet`, `site:headerNavigation`, `site:footerNavigation` and `site:searchFilter` (each in order), `site:defaults`, `site:page`, `site:feed`, `site:notFoundPage`, `site:robots`, `site:asset` (as `assets`) and `site:link` |
 | `Defaults` | `site:Defaults`, with `site:pageType` and the `PageProperties` that pages take when they don't set them |
 | `SiteDataset` | a dataset of sites (instances of `site:Site`, and subjects of any property whose domain it is, such as `site:url`) and defaults (instances of `site:Defaults`, subjects of `site:pageType` and objects of `site:defaults`) |
 

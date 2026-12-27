@@ -12,13 +12,14 @@ import {
     TermFrom,
 } from "@rdfjs/wrapper"
 import { PAGE, RDF } from "@rdf-link/vocabulary"
+import { File } from "../file/File.js"
 import { setList } from "../internal/list.js"
 import { PageContribution } from "./PageContribution.js"
 import { PageProperties } from "./PageProperties.js"
 import { PageSeries } from "./PageSeries.js"
 
 /**
- * A web page described with RDF Link terms (`page:Page`), such as a `page:Article`, `page:Collection` or `page:Documentation`.
+ * A web page described with RDF Link terms (`page:Page`), such as a `page:Article`, `page:CollectionPage` or `page:Documentation`.
  *
  * @see https://ns.rdf.link/page/Page
  */
@@ -39,6 +40,17 @@ export class Page extends PageProperties {
 
     set url(value: string | undefined) {
         OptionalAs.object(this, PAGE.url, value, LiteralFrom.anyUriString)
+    }
+
+    /**
+     * The file that the content of the page is written in (`page:content`), such as a Markdown file.
+     */
+    get content(): File | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.content, TermAs.instance(File))
+    }
+
+    set content(value: File | undefined) {
+        OptionalAs.object(this, PAGE.content, value, TermFrom.instance)
     }
 
     /**
@@ -108,25 +120,25 @@ export class Page extends PageProperties {
     }
 
     /**
-     * The IRI of the icon that stands for the page in links to it (`page:icon`).
+     * The icon that stands for the page in links to it (`page:icon`).
      */
-    get icon(): string | undefined {
-        return OptionalFrom.subjectPredicate(this, PAGE.icon, NamedNodeAs.string)
+    get icon(): File | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.icon, TermAs.instance(File))
     }
 
-    set icon(value: string | undefined) {
-        OptionalAs.object(this, PAGE.icon, value, NamedNodeFrom.string)
+    set icon(value: File | undefined) {
+        OptionalAs.object(this, PAGE.icon, value, TermFrom.instance)
     }
 
     /**
-     * The IRI of the image that represents the page (`page:image`), such as in link previews.
+     * The image that represents the page (`page:image`), such as in link previews.
      */
-    get image(): string | undefined {
-        return OptionalFrom.subjectPredicate(this, PAGE.image, NamedNodeAs.string)
+    get image(): File | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.image, TermAs.instance(File))
     }
 
-    set image(value: string | undefined) {
-        OptionalAs.object(this, PAGE.image, value, NamedNodeFrom.string)
+    set image(value: File | undefined) {
+        OptionalAs.object(this, PAGE.image, value, TermFrom.instance)
     }
 
     /**
@@ -158,10 +170,10 @@ export class Page extends PageProperties {
     }
 
     /**
-     * The IRIs of the scripts the page loads (`page:script`).
+     * The scripts the page loads (`page:script`).
      */
-    get scripts(): Set<string> {
-        return SetFrom.subjectPredicate(this, PAGE.script, NamedNodeAs.string, NamedNodeFrom.string)
+    get scripts(): Set<File> {
+        return SetFrom.subjectPredicate(this, PAGE.script, TermAs.instance(File), TermFrom.instance)
     }
 
     /**
@@ -185,12 +197,8 @@ export class Page extends PageProperties {
     /**
      * The series the page is part of (`page:series`).
      */
-    get series(): PageSeries | undefined {
-        return OptionalFrom.subjectPredicate(this, PAGE.series, TermAs.instance(PageSeries))
-    }
-
-    set series(value: PageSeries | undefined) {
-        OptionalAs.object(this, PAGE.series, value, TermFrom.instance)
+    get series(): Set<PageSeries> {
+        return SetFrom.subjectPredicate(this, PAGE.series, TermAs.instance(PageSeries), TermFrom.instance)
     }
 
     /**
