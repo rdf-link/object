@@ -159,6 +159,13 @@ describe("Page", () => {
         page.dateIssued = "2026-01-02"
         assert.equal(page.dateIssued?.toISOString().slice(0, 10), "2026-01-02")
 
+        // A date that was read is written as it was
+        const read = new Page(`${base}bread`, data, DataFactory).dateIssued
+        const other = new Page(`${base}cake`, data, DataFactory)
+        other.dateModified = read
+        assert.deepEqual([read?.text, read?.hasTime, read?.getTime()], ["2026-01-02", false, Date.UTC(2026, 0, 2)])
+        assert.equal(new Page(`${base}cake`, data, DataFactory).dateModified?.text, "2026-01-02")
+
         for (const value of ["yesterday", "2026-02-30", "2026-13-01", "2026-01-02T10:30"]) {
             assert.throws(() => { page.dateIssued = value }, RangeError)
         }
@@ -236,7 +243,7 @@ describe("Page", () => {
         assert.deepEqual([...page.authors].map(({ name }) => name), ["Alex Martin"])
         assert.equal(page.outlineMaxLevel, 3)
         assert.equal(page.inFeed, false)
-        assert.equal(page.dateIssued.toISOString(), "2026-01-02T10:30:00.000Z")
+        assert.equal(page.dateIssued?.toISOString(), "2026-01-02T10:30:00.000Z")
         assert.deepEqual([...page.tags].map(tag => [tag.lang, tag.string]), [["en", "baking"]])
         assert.equal([...page.contributions][0]?.author.name, "Alex Martin")
 

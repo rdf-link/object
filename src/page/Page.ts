@@ -15,6 +15,7 @@ import { PAGE, RDF } from "@rdf-link/vocabulary"
 import { File } from "../file/File.js"
 import { setList } from "../internal/list.js"
 import { setDate } from "../internal/setDate.js"
+import { PageDate } from "./PageDate.js"
 import { PageContribution } from "./PageContribution.js"
 import { PageProperties } from "./PageProperties.js"
 import { PageSeries } from "./PageSeries.js"
@@ -68,8 +69,8 @@ export class Page extends PageProperties {
     /**
      * When the page was created (`page:dateCreated`), which can be before it was first published. Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime` from a `Date`, or as either from text, such as `"2026-01-02"`.
      */
-    get dateCreated(): Date | undefined {
-        return OptionalFrom.subjectPredicate(this, PAGE.dateCreated, LiteralAs.date)
+    get dateCreated(): PageDate | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.dateCreated, PageDate.as)
     }
 
     set dateCreated(value: Date | string | undefined) {
@@ -79,8 +80,8 @@ export class Page extends PageProperties {
     /**
      * When the page was first published (`page:dateIssued`). Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime` from a `Date`, or as either from text, such as `"2026-01-02"`.
      */
-    get dateIssued(): Date | undefined {
-        return OptionalFrom.subjectPredicate(this, PAGE.dateIssued, LiteralAs.date)
+    get dateIssued(): PageDate | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.dateIssued, PageDate.as)
     }
 
     set dateIssued(value: Date | string | undefined) {
@@ -90,8 +91,8 @@ export class Page extends PageProperties {
     /**
      * When the page was last changed (`page:dateModified`). Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime` from a `Date`, or as either from text, such as `"2026-01-02"`.
      */
-    get dateModified(): Date | undefined {
-        return OptionalFrom.subjectPredicate(this, PAGE.dateModified, LiteralAs.date)
+    get dateModified(): PageDate | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.dateModified, PageDate.as)
     }
 
     set dateModified(value: Date | string | undefined) {
@@ -101,8 +102,8 @@ export class Page extends PageProperties {
     /**
      * When the page was first referenced by a site (`page:dateReferenced`), such as when it was bookmarked. Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime` from a `Date`, or as either from text, such as `"2026-01-02"`.
      */
-    get dateReferenced(): Date | undefined {
-        return OptionalFrom.subjectPredicate(this, PAGE.dateReferenced, LiteralAs.date)
+    get dateReferenced(): PageDate | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.dateReferenced, PageDate.as)
     }
 
     set dateReferenced(value: Date | string | undefined) {

@@ -166,6 +166,7 @@ A term can be in more than one, or in none: `terms` lists them all.
 | `Link` | `page:Link`, a `Page` that a site refers to |
 | `RobotsPage` | `page:RobotsPage`, a `Page` with `page:allowedUserAgent` and `page:disallowedUserAgent` (as `allowedUserAgents` and `disallowedUserAgents`) |
 | `PageContribution` | `page:PageContribution`, with `page:author` and `page:description` (by language tag) |
+| `PageDate` | A date as it was written, with or without a time: a `Date` with `text` and `hasTime` |
 | `Author` | `page:Author`, with `page:authorName` (as `name`), `page:authorBio` (as `bio`, by language tag), `page:authorPicture` (as `picture`), `page:authorLink` (as `links`) and `page:authorOf`, also read from the `page:author` of other things |
 | `PageDataset` | a dataset of pages (instances of `page:Page` or its subclasses, subjects of any property whose domain is one of them, such as `page:dateIssued`, and objects of `page:translation`), collections, which include series, series, authors and contributions |
 
@@ -184,7 +185,9 @@ for (const page of new PageDataset(store, DataFactory).pages) {
 }
 ```
 
-The dates of a page are read as a `Date`. Set one to a `Date` to write an `xsd:dateTime`, or to text, such as `"2026-01-02"`, to write an `xsd:date` without a time. Text that is not a date throws a `RangeError`.
+The dates of a page are read as a `PageDate`: a `Date` that also has its `text`, as in the data, and `hasTime`, which is `false` for an `xsd:date`. Set one to a `Date` to write an `xsd:dateTime`, or to text, such as `"2026-01-02"`, to write an `xsd:date` without a time. A `PageDate` is written as it was read. Text that is not a date throws a `RangeError`.
+
+`PageDate.as` and `PageDate.from` are mappings for [`@rdfjs/wrapper`](https://www.npmjs.com/package/@rdfjs/wrapper), for the dates of your own classes.
 
 
 ### RDF Link site
