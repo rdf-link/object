@@ -1,6 +1,6 @@
 {
   "name": "@rdf-link/object",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "RDF Link object mapping classes",
   "type": "module",
   "exports": {
