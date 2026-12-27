@@ -14,6 +14,7 @@ import {
 import { PAGE, RDF } from "@rdf-link/vocabulary"
 import { File } from "../file/File.js"
 import { setList } from "../internal/list.js"
+import { setDate } from "../internal/setDate.js"
 import { PageContribution } from "./PageContribution.js"
 import { PageProperties } from "./PageProperties.js"
 import { PageSeries } from "./PageSeries.js"
@@ -65,47 +66,47 @@ export class Page extends PageProperties {
     }
 
     /**
-     * When the page was created (`page:dateCreated`), which can be before it was first published. Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime`.
+     * When the page was created (`page:dateCreated`), which can be before it was first published. Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime` from a `Date`, or as either from text, such as `"2026-01-02"`.
      */
     get dateCreated(): Date | undefined {
         return OptionalFrom.subjectPredicate(this, PAGE.dateCreated, LiteralAs.date)
     }
 
-    set dateCreated(value: Date | undefined) {
-        OptionalAs.object(this, PAGE.dateCreated, value, LiteralFrom.dateTime)
+    set dateCreated(value: Date | string | undefined) {
+        setDate(this, PAGE.dateCreated, value)
     }
 
     /**
-     * When the page was first published (`page:dateIssued`). Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime`.
+     * When the page was first published (`page:dateIssued`). Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime` from a `Date`, or as either from text, such as `"2026-01-02"`.
      */
     get dateIssued(): Date | undefined {
         return OptionalFrom.subjectPredicate(this, PAGE.dateIssued, LiteralAs.date)
     }
 
-    set dateIssued(value: Date | undefined) {
-        OptionalAs.object(this, PAGE.dateIssued, value, LiteralFrom.dateTime)
+    set dateIssued(value: Date | string | undefined) {
+        setDate(this, PAGE.dateIssued, value)
     }
 
     /**
-     * When the page was last changed (`page:dateModified`). Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime`.
+     * When the page was last changed (`page:dateModified`). Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime` from a `Date`, or as either from text, such as `"2026-01-02"`.
      */
     get dateModified(): Date | undefined {
         return OptionalFrom.subjectPredicate(this, PAGE.dateModified, LiteralAs.date)
     }
 
-    set dateModified(value: Date | undefined) {
-        OptionalAs.object(this, PAGE.dateModified, value, LiteralFrom.dateTime)
+    set dateModified(value: Date | string | undefined) {
+        setDate(this, PAGE.dateModified, value)
     }
 
     /**
-     * When the page was first referenced by a site (`page:dateReferenced`), such as when it was bookmarked. Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime`.
+     * When the page was first referenced by a site (`page:dateReferenced`), such as when it was bookmarked. Read from an `xsd:date` or `xsd:dateTime`, and written as an `xsd:dateTime` from a `Date`, or as either from text, such as `"2026-01-02"`.
      */
     get dateReferenced(): Date | undefined {
         return OptionalFrom.subjectPredicate(this, PAGE.dateReferenced, LiteralAs.date)
     }
 
-    set dateReferenced(value: Date | undefined) {
-        OptionalAs.object(this, PAGE.dateReferenced, value, LiteralFrom.dateTime)
+    set dateReferenced(value: Date | string | undefined) {
+        setDate(this, PAGE.dateReferenced, value)
     }
 
     /**

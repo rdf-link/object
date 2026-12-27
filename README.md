@@ -184,6 +184,8 @@ for (const page of new PageDataset(store, DataFactory).pages) {
 }
 ```
 
+The dates of a page are read as a `Date`. Set one to a `Date` to write an `xsd:dateTime`, or to text, such as `"2026-01-02"`, to write an `xsd:date` without a time. Text that is not a date throws a `RangeError`.
+
 
 ### RDF Link site
 

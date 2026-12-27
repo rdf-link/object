@@ -1,3 +1,4 @@
+import type { Literal } from "@rdfjs/types"
 import { DataFactory, Parser, Store } from "n3"
 import assert from "node:assert"
 import { describe, it } from "node:test"
@@ -139,6 +140,32 @@ describe("Page", () => {
         assert.deepEqual([...page.about], ["http://www.wikidata.org/entity/Q7802"])
         assert.deepEqual([...page.citations], ["https://example.com/book"])
         assert.deepEqual(iris(page.scripts), ["bread.js"])
+    })
+
+    it("writes dates with or without a time", () => {
+        const data = new Store()
+        const page = new Page(`${base}bread`, data, DataFactory)
+        const written = () => data.getObjects(`${base}bread`, "https://ns.rdf.link/page/dateIssued", null).map(term => [term.value, (term as Literal).datatype.value.split("#")[1]])
+
+        for (const [value, expected] of [
+            ["2026-01-02", ["2026-01-02", "date"]],
+            ["2026-01-02T10:30:00+01:00", ["2026-01-02T10:30:00+01:00", "dateTime"]],
+            [new Date("2026-01-02T10:30:00Z"), ["2026-01-02T10:30:00.000Z", "dateTime"]],
+        ] as const) {
+            page.dateIssued = value
+            assert.deepEqual(written(), [expected])
+        }
+
+        page.dateIssued = "2026-01-02"
+        assert.equal(page.dateIssued?.toISOString().slice(0, 10), "2026-01-02")
+
+        for (const value of ["yesterday", "2026-02-30", "2026-13-01", "2026-01-02T10:30"]) {
+            assert.throws(() => { page.dateIssued = value }, RangeError)
+        }
+        assert.deepEqual(written(), [["2026-01-02", "date"]])
+
+        page.dateIssued = undefined
+        assert.deepEqual(written(), [])
     })
 
     it("reads dates with or without a time", () => {
