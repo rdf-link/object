@@ -21,7 +21,7 @@ import { FeedPage } from "../page/FeedPage.js"
 import { Link } from "../page/Link.js"
 import { Page } from "../page/Page.js"
 import { RobotsPage } from "../page/RobotsPage.js"
-import { Defaults } from "./Defaults.js"
+import { PageDefaults } from "./PageDefaults.js"
 
 /**
  * A website described with RDF Link terms (`site:Site`).
@@ -197,10 +197,14 @@ export class Site extends TermWrapper {
     }
 
     /**
-     * The values that the site's pages take for the properties they don't set (`site:defaults`).
+     * The values that the site's pages take for the properties they don't set (`site:pageDefaults`).
      */
-    get defaults(): Set<Defaults> {
-        return SetFrom.subjectPredicate(this, SITE.defaults, TermAs.instance(Defaults), TermFrom.instance)
+    get pageDefaults(): PageDefaults | undefined {
+        return OptionalFrom.subjectPredicate(this, SITE.pageDefaults, TermAs.instance(PageDefaults))
+    }
+
+    set pageDefaults(value: PageDefaults | undefined) {
+        OptionalAs.object(this, SITE.pageDefaults, value, TermFrom.instance)
     }
 
     /**

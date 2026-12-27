@@ -1,7 +1,7 @@
 import { DatasetWrapper } from "@rdfjs/wrapper"
 import { SITE } from "@rdf-link/vocabulary"
 import { distinct } from "../internal/distinct.js"
-import { Defaults } from "./Defaults.js"
+import { PageDefaults } from "./PageDefaults.js"
 import { Site } from "./Site.js"
 
 /**
@@ -12,7 +12,6 @@ const siteProperties = [
     SITE.author,
     SITE.codeLicense,
     SITE.copyrightNotice,
-    SITE.defaults,
     SITE.description,
     SITE.favicon,
     SITE.feed,
@@ -24,6 +23,7 @@ const siteProperties = [
     SITE.logo,
     SITE.notFoundPage,
     SITE.page,
+    SITE.pageDefaults,
     SITE.repository,
     SITE.robots,
     SITE.searchFilter,
@@ -53,13 +53,14 @@ export class SiteDataset extends DatasetWrapper {
     }
 
     /**
-     * The defaults in the dataset: instances of `site:Defaults`, subjects of `site:pageType` and objects of `site:defaults`.
+     * The defaults of pages in the dataset, with their overrides: instances of `site:PageDefaults`, subjects and objects of `site:override`, and objects of `site:pageDefaults`.
      */
-    get defaults(): Iterable<Defaults> {
+    get pageDefaults(): Iterable<PageDefaults> {
         return distinct([
-            this.instancesOf(SITE.Defaults, Defaults),
-            this.subjectsOf(SITE.pageType, Defaults),
-            this.objectsOf(SITE.defaults, Defaults),
+            this.instancesOf(SITE.PageDefaults, PageDefaults),
+            this.subjectsOf(SITE.override, PageDefaults),
+            this.objectsOf(SITE.override, PageDefaults),
+            this.objectsOf(SITE.pageDefaults, PageDefaults),
         ])
     }
 }

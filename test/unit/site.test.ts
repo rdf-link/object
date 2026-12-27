@@ -3,7 +3,7 @@ import assert from "node:assert"
 import { describe, it } from "node:test"
 
 import { Page } from "@rdf-link/object/page"
-import { Defaults, Site, SiteDataset } from "@rdf-link/object/site"
+import { PageDefaults, Site, SiteDataset } from "@rdf-link/object/site"
 import { PAGE, RDF, SITE, XSD } from "@rdf-link/vocabulary"
 
 const base = "https://example.org/"
@@ -13,6 +13,7 @@ base <https://example.org/>
 prefix file: <https://ns.rdf.link/file/>
 prefix page: <https://ns.rdf.link/page/>
 prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+prefix sh: <http://www.w3.org/ns/shacl#>
 prefix site: <https://ns.rdf.link/site/>
 prefix xsd: <http://www.w3.org/2001/XMLSchema#>
 
@@ -35,7 +36,10 @@ prefix xsd: <http://www.w3.org/2001/XMLSchema#>
     site:headerNavigation ( <articles> <about> ) ;
     site:footerNavigation ( <feed.xml> ) ;
     site:searchFilter ( rdf:type page:author page:tag ) ;
-    site:defaults [ page:inFeed false ; page:language "en" ; file:format file:Html, file:Turtle ], [ site:pageType page:Article ; page:inFeed true ] ;
+    site:pageDefaults [
+        page:inFeed false ; page:language "en" ; file:format file:Html, file:Turtle ;
+        site:override [ sh:targetClass page:Article ; page:inFeed true ], [ sh:targetNode <about> ; page:inFeed true ]
+    ] ;
     site:page <about>, <articles> ;
     site:feed <feed.xml> ;
     site:notFoundPage <404> ;
@@ -64,8 +68,8 @@ describe("SiteDataset", () => {
         assert.deepEqual(iris(new SiteDataset(store(), DataFactory).sites), ["#site", "#other"])
     })
 
-    it("lists defaults once each", () => {
-        assert.equal([...new SiteDataset(store(), DataFactory).defaults].length, 2)
+    it("lists page defaults and their overrides once each", () => {
+        assert.equal([...new SiteDataset(store(), DataFactory).pageDefaults].length, 3)
     })
 })
 
@@ -115,33 +119,38 @@ describe("Site", () => {
         assert.deepEqual([...s.robots?.disallowedUserAgents ?? []].sort(), ["CCBot", "GPTBot"])
     })
 
-    it("reads its defaults, for every page or one type", () => {
-        const defaults = [...site().defaults]
-        const all = defaults.find(d => d.pageType === undefined)
-        const articles = defaults.find(d => d.pageType === PAGE.Article)
+    it("reads the defaults of its pages, and those for some", () => {
+        const defaults = site().pageDefaults
+        const overrides = [...defaults?.overrides ?? []]
+        const articles = overrides.find(override => override.targetClasses.has(PAGE.Article))
+        const about = overrides.find(override => override.targetNodes.size > 0)
 
-        assert.equal(defaults.length, 2)
-        assert.equal(all?.inFeed, false)
-        assert.equal(all?.languageTag, "en")
-        assert.deepEqual(iris(all?.formats), ["https://ns.rdf.link/file/Html", "https://ns.rdf.link/file/Turtle"])
+        assert.equal(overrides.length, 2)
+        assert.equal(defaults?.inFeed, false)
+        assert.equal(defaults?.languageTag, "en")
+        assert.deepEqual(iris(defaults?.formats), ["https://ns.rdf.link/file/Html", "https://ns.rdf.link/file/Turtle"])
         assert.equal(articles?.inFeed, true)
         assert.equal(articles?.languageTag, undefined)
+        assert.deepEqual(iris(about?.targetNodes), ["about"])
     })
 
     it("writes a new site", () => {
         const data = new Store()
         const s = new Site(`${base}#site`, data, DataFactory)
         const about = new Page(`${base}about`, data, DataFactory)
-        const defaults = new Defaults(DataFactory.blankNode(), data, DataFactory)
+        const defaults = new PageDefaults(DataFactory.blankNode(), data, DataFactory)
+        const override = new PageDefaults(DataFactory.blankNode(), data, DataFactory)
 
-        defaults.pageType = PAGE.Article
-        defaults.inFeed = true
+        override.targetClasses.add(PAGE.Article)
+        override.targetNodes.add(about)
+        override.inFeed = true
+        defaults.overrides.add(override)
         s.url = "https://example.org"
         s.title.set("en", "Bakery")
         s.pages.add(about)
         s.headerNavigation = [about]
         s.searchFilters = [PAGE.author, PAGE.tag]
-        s.defaults.add(defaults)
+        s.pageDefaults = defaults
 
         assert.ok(data.has(DataFactory.quad(
             DataFactory.namedNode(`${base}#site`),
@@ -151,6 +160,6 @@ describe("Site", () => {
         assert.deepEqual(iris(s.pages), ["about"])
         assert.deepEqual(iris(s.headerNavigation), ["about"])
         assert.deepEqual([...s.searchFilters], [PAGE.author, PAGE.tag])
-        assert.equal([...s.defaults][0]?.inFeed, true)
+        assert.equal([...s.pageDefaults?.overrides ?? []][0]?.inFeed, true)
     })
 })

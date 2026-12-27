@@ -88,6 +88,17 @@ export class PageProperties extends TermWrapper {
     }
 
     /**
+     * The name of the template that a site shows the content of a page with (`page:template`), such as `home`, instead of the one for its type.
+     */
+    get template(): string | undefined {
+        return OptionalFrom.subjectPredicate(this, PAGE.template, LiteralAs.string)
+    }
+
+    set template(value: string | undefined) {
+        OptionalAs.object(this, PAGE.template, value, LiteralFrom.string)
+    }
+
+    /**
      * The highest heading level that a page's outline lists (`page:outlineMinLevel`), from 1 to 6, such as 2 for `h2`.
      */
     get outlineMinLevel(): number | undefined {

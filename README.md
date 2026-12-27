@@ -158,7 +158,7 @@ A term can be in more than one, or in none: `terms` lists them all.
 | Class | Maps |
 | --- | --- |
 | `Page` | `page:Page`, with `rdf:type` (as `types`), `page:url`, `page:content`, `page:version`, `page:dateCreated`, `page:dateIssued`, `page:dateModified`, `page:dateReferenced`, `page:bookmarked`, `page:icon`, `page:image`, `page:imageDescription` (by language tag), `page:tag`, `page:about`, `page:citation`, `page:script`, `page:contribution`, `page:parent`, `page:series`, `page:related`, `page:translation`, `page:priorVersion`, `page:isReplacedBy` (as `replacedBy`), and those of `PageProperties` |
-| `PageProperties` | the properties that a page shares with the defaults of a site: `page:title` and `page:description` (each by language tag), `page:author` (as `authors`), `file:format` (as `formats`), `page:language` (as `languageTag`), `page:status`, `page:headingStyle`, `page:outlineMinLevel`, `page:outlineMaxLevel`, `page:published`, `page:inFeed`, `page:inSearch` and `page:inSitemap` |
+| `PageProperties` | the properties that a page shares with the defaults of a site: `page:title` and `page:description` (each by language tag), `page:author` (as `authors`), `file:format` (as `formats`), `page:language` (as `languageTag`), `page:status`, `page:headingStyle`, `page:template`, `page:outlineMinLevel`, `page:outlineMaxLevel`, `page:published`, `page:inFeed`, `page:inSearch` and `page:inSitemap` |
 | `Collection` | `page:Collection`, which is not a page, with `page:title` and `page:description` (each by language tag), `page:memberType` (as `memberTypes`) and `page:member` (as `members`) |
 | `PageSeries` | `page:PageSeries`, a `Collection` with `page:page` (as `pages`, in order) |
 | `CollectionPage` | `page:CollectionPage`, a `Page` with `page:collection` and `page:pageSize` |
@@ -194,9 +194,9 @@ The dates of a page are read as a `PageDate`: a `Date` that also has its `text`,
 
 | Class | Maps |
 | --- | --- |
-| `Site` | `site:Site`, with `site:url`, `site:title`, `site:description` and `site:imageDescription` (each by language tag), `site:author` (as `authors`), `site:copyrightNotice`, `site:codeLicense`, `site:repository`, `site:favicon`, `site:touchIcon`, `site:logo`, `site:image`, `site:themeColor`, `site:stylesheet`, `site:headerNavigation`, `site:footerNavigation` and `site:searchFilter` (each in order), `site:defaults`, `site:page`, `site:feed`, `site:notFoundPage`, `site:robots`, `site:asset` (as `assets`) and `site:link` |
-| `Defaults` | `site:Defaults`, with `site:pageType` and the `PageProperties` that pages take when they don't set them |
-| `SiteDataset` | a dataset of sites (instances of `site:Site`, and subjects of any property whose domain it is, such as `site:url`) and defaults (instances of `site:Defaults`, subjects of `site:pageType` and objects of `site:defaults`) |
+| `Site` | `site:Site`, with `site:url`, `site:title`, `site:description` and `site:imageDescription` (each by language tag), `site:author` (as `authors`), `site:copyrightNotice`, `site:codeLicense`, `site:repository`, `site:favicon`, `site:touchIcon`, `site:logo`, `site:image`, `site:themeColor`, `site:stylesheet`, `site:headerNavigation`, `site:footerNavigation` and `site:searchFilter` (each in order), `site:page`, `site:pageDefaults`, `site:feed`, `site:notFoundPage`, `site:robots`, `site:asset` (as `assets`) and `site:link` |
+| `PageDefaults` | `site:PageDefaults`, with the `PageProperties` that pages take when they don't set them, `site:override` (as `overrides`), and the `sh:targetClass` and `sh:targetNode` (as `targetClasses` and `targetNodes`) that an override is for |
+| `SiteDataset` | a dataset of sites (instances of `site:Site`, and subjects of any property whose domain it is, such as `site:url`) and page defaults (instances of `site:PageDefaults`, subjects and objects of `site:override`, and objects of `site:pageDefaults`) |
 
 Pages, collections and authors are those of the [page mapping](#rdf-link-page). Reading a page does not apply the defaults of its site.
 

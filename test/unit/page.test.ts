@@ -33,6 +33,7 @@ prefix xsd: <http://www.w3.org/2001/XMLSchema#>
     file:format file:Html, file:Turtle ;
     page:content <bread.md> ;
     page:version "1.1" ;
+    page:template "recipe" ;
     page:dateCreated "2026-01-01"^^xsd:date ;
     page:dateIssued "2026-01-02T10:30:00Z"^^xsd:dateTime ;
     page:dateModified "2026-01-03"^^xsd:date ;
@@ -131,6 +132,7 @@ describe("Page", () => {
         assert.deepEqual([...page.types], [PAGE.Article])
         assert.equal(page.url, "/bread")
         assert.equal(page.version, "1.1")
+        assert.equal(page.template, "recipe")
         assert.equal(page.content?.value, `${base}bread.md`)
         assert.deepEqual(iris(page.formats), ["https://ns.rdf.link/file/Html", "https://ns.rdf.link/file/Turtle"])
         assert.equal(page.bookmarked, false)

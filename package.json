@@ -67,7 +67,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@rdf-link/vocabulary": "^0.17.0",
+    "@rdf-link/vocabulary": "^0.18.0",
     "@rdfjs/types": "^2",
     "@rdfjs/wrapper": "^0.35.0"
   },
