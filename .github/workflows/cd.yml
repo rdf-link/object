@@ -10,7 +10,7 @@ permissions:
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
-  publish:
+  publish-npm:
     needs: ci
     runs-on: ubuntu-latest
     permissions:
@@ -24,3 +24,24 @@ jobs:
       - run: npm i
       - run: npx tsc
       - run: npm publish
+  publish-github:
+    needs: ci
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm i
+      - run: npx tsc
+      # Set after installing, as it applies to all @rdf-link packages and dependencies come from npm
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          registry-url: https://npm.pkg.github.com
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
