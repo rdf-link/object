@@ -237,6 +237,13 @@ export class Site extends Describable implements IVersionable {
     }
 
     /**
+     * The scripts that every page of the site loads (`site:script`).
+     */
+    get scripts(): Set<File> {
+        return SetFrom.subjectPredicate(this, SITE.script, TermAs.instance(File), TermFrom.instance)
+    }
+
+    /**
      * The stylesheets that every page of the site loads (`site:stylesheet`).
      */
     get stylesheets(): Set<File> {

@@ -36,6 +36,7 @@ prefix xsd: <http://www.w3.org/2001/XMLSchema#>
     site:image <image.jpg> ;
     site:imageDescription "A bakery."@en ;
     site:themeColor "#0f4b69" ;
+    site:script <a.js>, <b.js> ;
     site:stylesheet <a.css>, <b.css> ;
     site:headerNavigation ( <articles> <about> ) ;
     site:footerNavigation ( <feed.xml> <urn:link:bakery:friend> ) ;
@@ -96,6 +97,7 @@ describe("Site", () => {
         assert.equal(s.image?.value, `${base}image.jpg`)
         assert.equal(s.imageDescription.get("en"), "A bakery.")
         assert.equal(s.themeColor, "#0f4b69")
+        assert.deepEqual(iris(s.scripts).sort(), ["a.js", "b.js"])
         assert.deepEqual(iris(s.stylesheets).sort(), ["a.css", "b.css"])
     })
 

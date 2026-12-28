@@ -24,6 +24,7 @@ const siteProperties = [
     SITE.namespaceUri,
     SITE.reference,
     SITE.robots,
+    SITE.script,
     SITE.searchFilter,
     SITE.stylesheet,
     SITE.themeColor,
