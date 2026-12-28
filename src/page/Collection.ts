@@ -1,34 +1,23 @@
-import {
-    LiteralAs,
-    LiteralFrom,
-    Mapping,
-    NamedNodeAs,
-    NamedNodeFrom,
-    SetFrom,
-    TermAs,
-    TermFrom,
-    TermWrapper,
-} from "@rdfjs/wrapper"
-import { PAGE } from "@rdf-link/vocabulary"
+import { LiteralAs, LiteralFrom, NamedNodeAs, NamedNodeFrom, OptionalAs, OptionalFrom, SetFrom, TermAs, TermFrom, TermWrapper } from "@rdfjs/wrapper"
+import { PAGE, RESOURCE } from "@rdf-link/vocabulary"
+import { Describable } from "../resource/Describable.js"
+import type { IIdentifiable } from "../resource/IIdentifiable.js"
 
 /**
  * A set of things that pages can show (`page:Collection`), such as every article of a site. It is not a page: see `CollectionPage`.
  *
  * @see https://ns.rdf.link/page/Collection
  */
-export class Collection extends TermWrapper {
+export class Collection extends Describable implements IIdentifiable {
     /**
-     * The titles of the collection (`page:title`), by language tag, such as `en`.
+     * What identifies it on its site (`resource:identifier`), such as `lorem`.
      */
-    get title(): Map<string, string> {
-        return Mapping.languageDictionary(this, PAGE.title, LiteralAs.langTuple, LiteralFrom.langTuple)
+    get identifier(): string | undefined {
+        return OptionalFrom.subjectPredicate(this, RESOURCE.identifier, LiteralAs.string)
     }
 
-    /**
-     * The descriptions of the collection (`page:description`), by language tag, such as `en`.
-     */
-    get description(): Map<string, string> {
-        return Mapping.languageDictionary(this, PAGE.description, LiteralAs.langTuple, LiteralFrom.langTuple)
+    set identifier(value: string | undefined) {
+        OptionalAs.object(this, RESOURCE.identifier, value, LiteralFrom.string)
     }
 
     /**

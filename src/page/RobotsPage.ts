@@ -1,5 +1,7 @@
-import { LiteralAs, LiteralFrom, SetFrom } from "@rdfjs/wrapper"
-import { PAGE } from "@rdf-link/vocabulary"
+import { LiteralAs, LiteralFrom, OptionalAs, OptionalFrom, SetFrom, TermAs, TermFrom } from "@rdfjs/wrapper"
+import { FILE, PAGE } from "@rdf-link/vocabulary"
+import { Format } from "../file/Format.js"
+import type { IFile } from "../file/IFile.js"
 import { Page } from "./Page.js"
 
 /**
@@ -7,7 +9,18 @@ import { Page } from "./Page.js"
  *
  * @see https://ns.rdf.link/page/RobotsPage
  */
-export class RobotsPage extends Page {
+export class RobotsPage extends Page implements IFile {
+    /**
+     * The format of its file (`file:format`), such as `file:Text`.
+     */
+    get format(): Format | undefined {
+        return OptionalFrom.subjectPredicate(this, FILE.format, TermAs.instance(Format))
+    }
+
+    set format(value: Format | undefined) {
+        OptionalAs.object(this, FILE.format, value, TermFrom.instance)
+    }
+
     /**
      * The names of the crawlers that the site lets visit it (`page:allowedUserAgent`), such as `Googlebot`, or `*` for any.
      */

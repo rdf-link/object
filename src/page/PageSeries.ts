@@ -20,4 +20,13 @@ export class PageSeries extends Collection {
     set pages(value: Page[] | undefined) {
         setList(this, PAGE.page, value, TermAs.instance(Page), TermFrom.instance)
     }
+
+    /**
+     * The position of a page in the series, from 1, or `undefined` if it is not in it.
+     */
+    positionOf(page: { readonly value: string }): number | undefined {
+        const index = [...this.pages ?? []].findIndex(({ value }) => value === page.value)
+
+        return index < 0 ? undefined : index + 1
+    }
 }

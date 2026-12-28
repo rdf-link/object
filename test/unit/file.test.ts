@@ -9,13 +9,14 @@ const base = "https://example.org/"
 const example = `
 base <https://example.org/>
 prefix file: <https://ns.rdf.link/file/>
+prefix resource: <https://ns.rdf.link/resource/>
 prefix xsd: <http://www.w3.org/2001/XMLSchema#>
 
-<photo.jpg> a file:File ; file:url "/photo.jpg"^^xsd:anyURI ; file:format file:Jpeg .
+<photo.jpg> a file:File ; resource:url "/photo.jpg"^^xsd:anyURI ; resource:published true ; resource:dateModified "2026-01-03"^^xsd:date ; file:format file:Jpeg .
 file:Jpeg file:mediaType "image/jpeg" ; file:extension "jpg", "jpeg" .
 
-# Without a type
-<data.ttl> file:url "/data.ttl"^^xsd:anyURI .
+# Other things have an address too
+<data> resource:url "/data"^^xsd:anyURI .
 
 # A page can have formats too
 <page> file:format file:Html .
@@ -28,7 +29,7 @@ describe("FileDataset", () => {
     it("lists files and formats once each, by type or by the properties they use", () => {
         const dataset = new FileDataset(store(), DataFactory)
 
-        assert.deepEqual(iris(dataset.files), ["photo.jpg", "data.ttl"])
+        assert.deepEqual(iris(dataset.files), ["photo.jpg"])
         assert.deepEqual(iris(dataset.formats).sort(), ["https://ns.rdf.link/file/Html", "https://ns.rdf.link/file/Jpeg"])
     })
 })
@@ -38,6 +39,8 @@ describe("File", () => {
         const file = new File(`${base}photo.jpg`, store(), DataFactory)
 
         assert.equal(file.url, "/photo.jpg")
+        assert.equal(file.published, true)
+        assert.equal(file.dateModified?.text, "2026-01-03")
         assert.equal(file.format?.mediaType, "image/jpeg")
         assert.deepEqual([...file.format?.extensions ?? []].sort(), ["jpeg", "jpg"])
     })

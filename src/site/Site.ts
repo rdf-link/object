@@ -11,24 +11,28 @@ import {
     SetFrom,
     TermAs,
     TermFrom,
-    TermWrapper,
 } from "@rdfjs/wrapper"
-import { SITE } from "@rdf-link/vocabulary"
+import type { DataFactory, DatasetCore, Quad_Subject } from "@rdfjs/types"
+import { PAGE, RDF, RESOURCE, SITE } from "@rdf-link/vocabulary"
 import { setList } from "../internal/list.js"
 import { File } from "../file/File.js"
 import { Author } from "../page/Author.js"
 import { FeedPage } from "../page/FeedPage.js"
-import { Link } from "../page/Link.js"
-import { Page } from "../page/Page.js"
+import { Collection } from "../page/Collection.js"
+import { PageSeries } from "../page/PageSeries.js"
+import { Page, reference, referenceable } from "../page/Page.js"
 import { RobotsPage } from "../page/RobotsPage.js"
-import { PageDefaults } from "./PageDefaults.js"
+import type { IVersionable } from "../resource/IVersionable.js"
+import type { Reference } from "../resource/Reference.js"
+import type { Referenceable } from "../resource/Referenceable.js"
+import { Describable } from "../resource/Describable.js"
 
 /**
  * A website described with RDF Link terms (`site:Site`).
  *
  * @see https://ns.rdf.link/site/Site
  */
-export class Site extends TermWrapper {
+export class Site extends Describable implements IVersionable {
     /**
      * The full address of the site (`site:url`), an `xsd:anyURI` which the addresses of its pages start with.
      */
@@ -41,17 +45,104 @@ export class Site extends TermWrapper {
     }
 
     /**
-     * The titles of the site (`site:title`), by language tag, such as `en`.
+     * The prefix that stands for the namespace URI of the site (`site:namespacePrefix`), such as `notes`, so that `notes:lorem` is `https://notes.rdf.link/lorem`.
      */
-    get title(): Map<string, string> {
-        return Mapping.languageDictionary(this, SITE.title, LiteralAs.langTuple, LiteralFrom.langTuple)
+    get namespacePrefix(): string | undefined {
+        return OptionalFrom.subjectPredicate(this, SITE.namespacePrefix, LiteralAs.string)
+    }
+
+    set namespacePrefix(value: string | undefined) {
+        OptionalAs.object(this, SITE.namespacePrefix, value, LiteralFrom.string)
     }
 
     /**
-     * The descriptions of the site (`site:description`), by language tag, such as `en`.
+     * What the IRIs of the things of the site start with, followed by their identifiers (`site:namespaceUri`), such as `https://notes.rdf.link/`.
      */
-    get description(): Map<string, string> {
-        return Mapping.languageDictionary(this, SITE.description, LiteralAs.langTuple, LiteralFrom.langTuple)
+    get namespaceUri(): string | undefined {
+        return OptionalFrom.subjectPredicate(this, SITE.namespaceUri, LiteralAs.string)
+    }
+
+    set namespaceUri(value: string | undefined) {
+        OptionalAs.object(this, SITE.namespaceUri, value, LiteralFrom.anyUriString)
+    }
+
+    /**
+     * What the current version of the site is called (`resource:versionNumber`), such as `1.1`, or what the version is, for one of its versions.
+     */
+    get versionNumber(): string | undefined {
+        return OptionalFrom.subjectPredicate(this, RESOURCE.versionNumber, LiteralAs.string)
+    }
+
+    set versionNumber(value: string | undefined) {
+        OptionalAs.object(this, RESOURCE.versionNumber, value, LiteralFrom.string)
+    }
+
+    /**
+     * The versions of the site (`resource:version`), in no order, each with an identifier of its own, such as `https://example.org/guide/1.1`.
+     */
+    get versions(): Set<Site> {
+        return SetFrom.subjectPredicate(this, RESOURCE.version, TermAs.instance(Site), TermFrom.instance)
+    }
+
+    /**
+     * The versions of the site, from the current one to the first (`resource:versionHistory`), or `undefined` if it has no such list.
+     */
+    get versionHistory(): Site[] | undefined {
+        return OptionalFrom.subjectPredicate(this, RESOURCE.versionHistory, TermAs.list(this, RESOURCE.versionHistory, TermAs.instance(Site), TermFrom.instance))
+    }
+
+    set versionHistory(value: Site[] | undefined) {
+        setList(this, RESOURCE.versionHistory, value, TermAs.instance(Site), TermFrom.instance)
+    }
+
+    /**
+     * What this is a version of (`resource:versionOf`).
+     */
+    get versionOf(): Site | undefined {
+        return OptionalFrom.subjectPredicate(this, RESOURCE.versionOf, TermAs.instance(Site))
+    }
+
+    set versionOf(value: Site | undefined) {
+        OptionalAs.object(this, RESOURCE.versionOf, value, TermFrom.instance)
+    }
+
+    /**
+     * What describes the changes from one version of the site to the next (`resource:changelog`).
+     */
+    get changelog(): Referenceable | undefined {
+        return OptionalFrom.subjectPredicate(this, RESOURCE.changelog, referenceable)
+    }
+
+    set changelog(value: Referenceable | undefined) {
+        OptionalAs.object(this, RESOURCE.changelog, value, TermFrom.instance)
+    }
+
+    /**
+     * The address of the Git repository that has the source of the site (`resource:gitSourceControlUri`), an `xsd:anyURI`.
+     */
+    get gitSourceControlUri(): string | undefined {
+        return OptionalFrom.subjectPredicate(this, RESOURCE.gitSourceControlUri, LiteralAs.string)
+    }
+
+    set gitSourceControlUri(value: string | undefined) {
+        OptionalAs.object(this, RESOURCE.gitSourceControlUri, value, LiteralFrom.anyUriString)
+    }
+
+    /**
+     * The earlier versions of the site, when it is itself a version (`resource:priorVersion`).
+     */
+    get priorVersions(): Set<Site> {
+        return SetFrom.subjectPredicate(this, RESOURCE.priorVersion, TermAs.instance(Site), TermFrom.instance)
+    }
+
+    /**
+     * The sites that replace the site (`resource:isReplacedBy`), such as when it is archived.
+     *
+     * @remarks
+     * Named `replacedBy` because a name that starts with `is` reads as a boolean.
+     */
+    get replacedBy(): Set<Site> {
+        return SetFrom.subjectPredicate(this, RESOURCE.isReplacedBy, TermAs.instance(Site), TermFrom.instance)
     }
 
     /**
@@ -81,17 +172,6 @@ export class Site extends TermWrapper {
 
     set codeLicense(value: string | undefined) {
         OptionalAs.object(this, SITE.codeLicense, value, NamedNodeFrom.string)
-    }
-
-    /**
-     * The IRI of the repository that holds the source of the site (`site:repository`).
-     */
-    get repository(): string | undefined {
-        return OptionalFrom.subjectPredicate(this, SITE.repository, NamedNodeAs.string)
-    }
-
-    set repository(value: string | undefined) {
-        OptionalAs.object(this, SITE.repository, value, NamedNodeFrom.string)
     }
 
     /**
@@ -164,25 +244,25 @@ export class Site extends TermWrapper {
     }
 
     /**
-     * The links in the header of the site, in order (`site:headerNavigation`), or `undefined` if it has no such list.
+     * What the header of the site links to, in order (`site:headerNavigation`), or `undefined` if it has no such list.
      */
-    get headerNavigation(): Page[] | undefined {
-        return OptionalFrom.subjectPredicate(this, SITE.headerNavigation, TermAs.list(this, SITE.headerNavigation, TermAs.instance(Page), TermFrom.instance))
+    get headerNavigation(): Referenceable[] | undefined {
+        return OptionalFrom.subjectPredicate(this, SITE.headerNavigation, TermAs.list(this, SITE.headerNavigation, referenceable, TermFrom.instance))
     }
 
-    set headerNavigation(value: Page[] | undefined) {
-        setList(this, SITE.headerNavigation, value, TermAs.instance(Page), TermFrom.instance)
+    set headerNavigation(value: Referenceable[] | undefined) {
+        setList(this, SITE.headerNavigation, value, referenceable, TermFrom.instance)
     }
 
     /**
-     * The links in the footer of the site, in order (`site:footerNavigation`), or `undefined` if it has no such list.
+     * What the footer of the site links to, in order (`site:footerNavigation`), or `undefined` if it has no such list.
      */
-    get footerNavigation(): Page[] | undefined {
-        return OptionalFrom.subjectPredicate(this, SITE.footerNavigation, TermAs.list(this, SITE.footerNavigation, TermAs.instance(Page), TermFrom.instance))
+    get footerNavigation(): Referenceable[] | undefined {
+        return OptionalFrom.subjectPredicate(this, SITE.footerNavigation, TermAs.list(this, SITE.footerNavigation, referenceable, TermFrom.instance))
     }
 
-    set footerNavigation(value: Page[] | undefined) {
-        setList(this, SITE.footerNavigation, value, TermAs.instance(Page), TermFrom.instance)
+    set footerNavigation(value: Referenceable[] | undefined) {
+        setList(this, SITE.footerNavigation, value, referenceable, TermFrom.instance)
     }
 
     /**
@@ -194,17 +274,6 @@ export class Site extends TermWrapper {
 
     set searchFilters(value: string[] | undefined) {
         setList(this, SITE.searchFilter, value, NamedNodeAs.string, NamedNodeFrom.string)
-    }
-
-    /**
-     * The values that the site's pages take for the properties they don't set (`site:pageDefaults`).
-     */
-    get pageDefaults(): PageDefaults | undefined {
-        return OptionalFrom.subjectPredicate(this, SITE.pageDefaults, TermAs.instance(PageDefaults))
-    }
-
-    set pageDefaults(value: PageDefaults | undefined) {
-        OptionalAs.object(this, SITE.pageDefaults, value, TermFrom.instance)
     }
 
     /**
@@ -257,9 +326,76 @@ export class Site extends TermWrapper {
     }
 
     /**
-     * The pages the site refers to, on the same site or another (`site:link`).
+     * The references that the site has (`site:reference`), to something of its own or elsewhere.
      */
-    get links(): Set<Link> {
-        return SetFrom.subjectPredicate(this, SITE.link, TermAs.instance(Link), TermFrom.instance)
+    get references(): Set<Reference> {
+        return SetFrom.subjectPredicate(this, SITE.reference, reference, TermFrom.instance)
+    }
+
+    /**
+     * What the site publishes: its pages, with its feed, its page for missing addresses and its `robots.txt`, then its files (`site:asset`). A reference is not among them, as it has no address of its own.
+     */
+    get publishables(): Iterable<Page | File> {
+        return [...this.pages, this.feed, this.robots, this.notFoundPage, ...this.assets].filter(thing => thing !== undefined)
+    }
+
+    /**
+     * The page that the site publishes at an address, such as `/about`.
+     */
+    page(url: string): Page | undefined {
+        for (const thing of this.publishables) {
+            if (thing instanceof Page && thing.url === url) {
+                return thing
+            }
+        }
+
+        return undefined
+    }
+
+    /**
+     * The author with an identifier (`resource:identifier`), such as `alex`, of the site or of anything else in its dataset.
+     */
+    author(identifier: string): Author | undefined {
+        return this.#identified(identifier, PAGE.Author, Author)
+    }
+
+    /**
+     * The collection, or series, with an identifier (`resource:identifier`), such as `recipes`.
+     */
+    collection(identifier: string): Collection | undefined {
+        return this.#identified(identifier, PAGE.PageSeries, PageSeries) ?? this.#identified(identifier, PAGE.Collection, Collection)
+    }
+
+    #identified<T>(identifier: string, type: string, Kind: new (term: Quad_Subject, dataset: DatasetCore, factory: DataFactory) => T): T | undefined {
+        const { dataset, factory } = this
+
+        for (const { subject } of dataset.match(undefined, factory.namedNode(RESOURCE.identifier), factory.literal(identifier))) {
+            if (dataset.match(subject, factory.namedNode(RDF.type), factory.namedNode(type)).size > 0) {
+                return new Kind(subject, dataset, factory)
+            }
+        }
+
+        return undefined
+    }
+
+    /**
+     * The IRI of the thing of the site with an identifier: `https://notes.rdf.link/lorem` for `lorem`. Without a `namespaceUri`, it starts with the address of the site.
+     */
+    iri(identifier: string): string {
+        return (this.namespaceUri ?? `${this.url}/`) + identifier
+    }
+
+    /**
+     * The full address of one on the site, such as `/about`. A full one stays as it is.
+     */
+    absolute(url: string): string {
+        return /^[a-z][a-z0-9+.-]*:/i.test(url) ? url : this.url + url
+    }
+
+    /**
+     * The path of an address on the site, such as `/about`. One elsewhere stays as it is.
+     */
+    local(address: string): string {
+        return address.startsWith(`${this.url}/`) ? address.slice(this.url.length) : address
     }
 }

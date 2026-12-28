@@ -1,6 +1,9 @@
 import { DatasetWrapper } from "@rdfjs/wrapper"
-import { PAGE } from "@rdf-link/vocabulary"
+import { PAGE, RESOURCE } from "@rdf-link/vocabulary"
 import { distinct } from "../internal/distinct.js"
+import { ExternalReference } from "../resource/ExternalReference.js"
+import { InternalReference } from "../resource/InternalReference.js"
+import { Reference } from "../resource/Reference.js"
 import { Author } from "./Author.js"
 import { Collection } from "./Collection.js"
 import { Page } from "./Page.js"
@@ -10,7 +13,7 @@ import { PageSeries } from "./PageSeries.js"
 /**
  * `page:Page` and its subclasses.
  */
-const pageTypes = [PAGE.Page, PAGE.Article, PAGE.CollectionPage, PAGE.Documentation, PAGE.FeedPage, PAGE.Link, PAGE.RobotsPage]
+const pageTypes = [PAGE.Page, PAGE.Article, PAGE.CollectionPage, PAGE.Documentation, PAGE.FeedPage, PAGE.RobotsPage]
 
 /**
  * The properties whose domain is `page:Page` or one of its subclasses.
@@ -19,28 +22,26 @@ const pageProperties = [
     PAGE.about,
     PAGE.allowedUserAgent,
     PAGE.bookmarked,
+    PAGE.breadcrumb,
     PAGE.citation,
     PAGE.collection,
     PAGE.content,
     PAGE.contribution,
-    PAGE.dateCreated,
-    PAGE.dateIssued,
-    PAGE.dateModified,
-    PAGE.dateReferenced,
     PAGE.disallowedUserAgent,
-    PAGE.icon,
+    PAGE.headingStyle,
     PAGE.image,
     PAGE.imageDescription,
-    PAGE.isReplacedBy,
+    PAGE.inFeed,
+    PAGE.inSearch,
+    PAGE.inSitemap,
+    PAGE.outlineMaxLevel,
+    PAGE.outlineMinLevel,
     PAGE.pageSize,
-    PAGE.parent,
-    PAGE.priorVersion,
     PAGE.related,
     PAGE.script,
     PAGE.series,
-    PAGE.tag,
-    PAGE.translation,
-    PAGE.version,
+    PAGE.status,
+    PAGE.template,
 ]
 
 /**
@@ -50,15 +51,14 @@ const pageProperties = [
  */
 export class PageDataset extends DatasetWrapper {
     /**
-     * The pages in the dataset: instances of `page:Page` or one of its subclasses, such as `page:Article`, subjects of any property whose domain is one of them, such as `page:dateIssued`, and objects of `page:translation`.
+     * The pages in the dataset: instances of `page:Page` or one of its subclasses, such as `page:Article`, and subjects of any property whose domain is one of them, such as `page:content`.
      *
-     * Properties without a domain, such as `page:title` or `page:url`, are not enough to find a page, as collections, contributions and the defaults of a site can have them too.
+     * Other properties, such as `resource:title` or `resource:url`, are not enough to find a page, as other things can have them too.
      */
     get pages(): Iterable<Page> {
         return distinct([
             ...pageTypes.map(type => this.instancesOf(type, Page)),
             ...pageProperties.map(property => this.subjectsOf(property, Page)),
-            this.objectsOf(PAGE.translation, Page),
         ])
     }
 
@@ -98,6 +98,18 @@ export class PageDataset extends DatasetWrapper {
             this.subjectsOf(PAGE.authorOf, Author),
             this.subjectsOf(PAGE.authorPicture, Author),
             this.objectsOf(PAGE.author, Author),
+        ])
+    }
+
+    /**
+     * The references in the dataset, internal and external: instances of `resource:Reference` or either of its subclasses, and subjects of `resource:target`.
+     */
+    get references(): Iterable<Reference> {
+        return distinct([
+            this.instancesOf(RESOURCE.InternalReference, InternalReference),
+            this.instancesOf(RESOURCE.ExternalReference, ExternalReference),
+            this.instancesOf(RESOURCE.Reference, Reference),
+            this.subjectsOf(RESOURCE.target, Reference),
         ])
     }
 

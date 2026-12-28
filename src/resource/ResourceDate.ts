@@ -7,10 +7,10 @@ const DATE = /^(\d{4}-\d{2}-\d{2})(T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?)?(Z|
 /**
  * A date that keeps its text, so that one without a time stays without one.
  *
- * It is a `Date` like any other, at midnight UTC without a time. `PageDate.as` and `PageDate.from` map it from and to a
+ * It is a `Date` like any other, at midnight UTC without a time. `ResourceDate.as` and `ResourceDate.from` map it from and to a
  * literal, for the classes of others too.
  */
-export class PageDate extends Date {
+export class ResourceDate extends Date {
     /** As written in the data, such as `2026-01-02` or `2026-01-02T10:30:00+01:00` */
     readonly text: string
 
@@ -23,13 +23,13 @@ export class PageDate extends Date {
         return this.text.includes("T")
     }
 
-    static as(this: void, term: TermWrapper): PageDate {
-        return new PageDate(term.value, LiteralAs.date(term))
+    static as(this: void, term: TermWrapper): ResourceDate {
+        return new ResourceDate(term.value, LiteralAs.date(term))
     }
 
     /** Text is written as an `xsd:date` or an `xsd:dateTime`, as it is, and any other `Date` as an `xsd:dateTime`. */
     static from(this: void, value: Date | string, factory: DataFactory): Term {
-        if (typeof value !== "string" && !(value instanceof PageDate)) {
+        if (typeof value !== "string" && !(value instanceof ResourceDate)) {
             return LiteralFrom.dateTime(value, factory)
         }
 

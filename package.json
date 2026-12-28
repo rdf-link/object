@@ -1,6 +1,6 @@
 {
   "name": "@rdf-link/object",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "RDF Link object mapping classes",
   "type": "module",
   "exports": {
@@ -27,6 +27,10 @@
     "./page": {
       "types": "./dist/page/mod.d.ts",
       "default": "./dist/page/mod.js"
+    },
+    "./resource": {
+      "types": "./dist/resource/mod.d.ts",
+      "default": "./dist/resource/mod.js"
     },
     "./site": {
       "types": "./dist/site/mod.d.ts",
@@ -67,7 +71,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@rdf-link/vocabulary": "^0.18.0",
+    "@rdf-link/vocabulary": "^0.19.0",
     "@rdfjs/types": "^2",
     "@rdfjs/wrapper": "^0.35.0"
   },

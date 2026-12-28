@@ -17,13 +17,14 @@ import {
 import { PAGE } from "@rdf-link/vocabulary"
 import { File } from "../file/File.js"
 import { distinct } from "../internal/distinct.js"
+import { Identifiable } from "../resource/Identifiable.js"
 
 /**
  * The author of a page, contribution or site (`page:Author`).
  *
  * @see https://ns.rdf.link/page/Author
  */
-export class Author extends TermWrapper {
+export class Author extends Identifiable {
     /**
      * The name of the author (`page:authorName`).
      */

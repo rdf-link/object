@@ -148,27 +148,44 @@ A term can be in more than one, or in none: `terms` lists them all.
 
 | Class | Maps |
 | --- | --- |
-| `File` | `file:File`, with `file:url` and `file:format` |
+| `File` | `file:File`, a `Datable` with `resource:url`, `resource:published` and `file:format`. A page that is also a file, such as a feed, implements its interface, `IFile` |
 | `Format` | `file:Format`, with `file:mediaType` and `file:extension` (as `extensions`) |
-| `FileDataset` | a dataset of files (instances of `file:File`, and subjects of `file:url`) and formats |
+| `FileDataset` | a dataset of files (instances of `file:File`) and formats |
+
+
+### RDF Link resource
+
+What things of different kinds have in common. In JavaScript, a class can only extend one other, so one whose base is something else implements the interface instead.
+
+| Class or interface | Maps |
+| --- | --- |
+| `Datable` | `resource:Datable`, with `resource:dateCreated`, `resource:dateIssued` and `resource:dateModified`: the base of `File` and `Referenceable` |
+| `Describable` | `resource:Describable`, with `resource:title` and `resource:description`, each by language tag, and `resource:tag` (as `tags`): the base of `Collection`, `PageContribution` and `Site` |
+| `Identifiable` | `resource:Identifiable`, with `resource:identifier`: the base of `Author` |
+| `Referenceable` | `resource:Referenceable`, a `Datable`, `IDescribable` and `IIdentifiable` with `rdf:type` (as `types`) and `resource:icon`: the base of `Page` and `Reference` |
+| `Reference` | `resource:Reference`, a `Referenceable` with `resource:target`. It is a resource of its own, with a URN, rather than what it is to, so its `dateCreated` is when it was added |
+| `InternalReference` | `resource:InternalReference`, a `Reference` to something of the same site |
+| `ExternalReference` | `resource:ExternalReference`, a `Reference` to something elsewhere |
+| `IDatable`, `IDescribable`, `IIdentifiable` | the interfaces of `Datable`, `Describable` and `Identifiable` |
+| `IPublishable` | `resource:Publishable`, with `resource:url` and `resource:published`, which `Page` and `File` implement |
+| `ITranslatable` | `resource:Translatable`, with `resource:language` (as `languageTag`) and `resource:translation` (as `translations`), which `Page` implements |
+| `IVersionable` | `resource:Versionable`, with `resource:versionNumber`, `resource:version` (as `versions`), `resource:versionHistory` (in order, from the current version), `resource:versionOf`, `resource:changelog`, `resource:gitSourceControlUri`, `resource:priorVersion` (as `priorVersions`) and `resource:isReplacedBy` (as `replacedBy`), which `Page` and `Site` implement |
+| `ResourceDate` | A date as it was written, with or without a time: a `Date` with `text` and `hasTime` |
 
 
 ### RDF Link page
 
 | Class | Maps |
 | --- | --- |
-| `Page` | `page:Page`, with `rdf:type` (as `types`), `page:url`, `page:content`, `page:version`, `page:dateCreated`, `page:dateIssued`, `page:dateModified`, `page:dateReferenced`, `page:bookmarked`, `page:icon`, `page:image`, `page:imageDescription` (by language tag), `page:tag`, `page:about`, `page:citation`, `page:script`, `page:contribution`, `page:parent`, `page:series`, `page:related`, `page:translation`, `page:priorVersion`, `page:isReplacedBy` (as `replacedBy`), and those of `PageProperties` |
-| `PageProperties` | the properties that a page shares with the defaults of a site: `page:title` and `page:description` (each by language tag), `page:author` (as `authors`), `file:format` (as `formats`), `page:language` (as `languageTag`), `page:status`, `page:headingStyle`, `page:template`, `page:outlineMinLevel`, `page:outlineMaxLevel`, `page:published`, `page:inFeed`, `page:inSearch` and `page:inSitemap` |
-| `Collection` | `page:Collection`, which is not a page, with `page:title` and `page:description` (each by language tag), `page:memberType` (as `memberTypes`) and `page:member` (as `members`) |
-| `PageSeries` | `page:PageSeries`, a `Collection` with `page:page` (as `pages`, in order) |
+| `Page` | `page:Page`, a `Referenceable` that implements `IPublishable`, `ITranslatable` and `IVersionable`, with `file:format` (as `formats`), `page:author` (as `authors`), `page:content`, `page:contribution`, `page:image`, `page:imageDescription` (by language tag), `page:about`, `page:citation`, `page:related`, `page:breadcrumb` (in order), `page:series`, `page:script`, `page:status`, `page:template`, `page:headingStyle`, `page:outlineMinLevel`, `page:outlineMaxLevel`, `page:inFeed`, `page:inSearch`, `page:inSitemap` and `page:bookmarked`. What it cites, relates to or lists in its breadcrumb is a `Page`, or a reference |
+| `Collection` | `page:Collection`, which is not a page, with `resource:title` and `resource:description` (each by language tag), `page:memberType` (as `memberTypes`) and `page:member` (as `members`) |
+| `PageSeries` | `page:PageSeries`, a `Collection` with `page:page` (as `pages`, in order), and `positionOf(page)` |
 | `CollectionPage` | `page:CollectionPage`, a `Page` with `page:collection` and `page:pageSize` |
-| `FeedPage` | `page:FeedPage`, a `CollectionPage` that can have several `page:collection` (as `collections`) |
-| `Link` | `page:Link`, a `Page` that a site refers to |
-| `RobotsPage` | `page:RobotsPage`, a `Page` with `page:allowedUserAgent` and `page:disallowedUserAgent` (as `allowedUserAgents` and `disallowedUserAgents`) |
-| `PageContribution` | `page:PageContribution`, with `page:author` and `page:description` (by language tag) |
-| `PageDate` | A date as it was written, with or without a time: a `Date` with `text` and `hasTime` |
+| `FeedPage` | `page:FeedPage`, a `CollectionPage` and `IFile` that can have several `page:collection` (as `collections`) |
+| `RobotsPage` | `page:RobotsPage`, a `Page` and `IFile` with `page:allowedUserAgent` and `page:disallowedUserAgent` (as `allowedUserAgents` and `disallowedUserAgents`) |
+| `PageContribution` | `page:PageContribution`, with `page:author` and `resource:description` (by language tag) |
 | `Author` | `page:Author`, with `page:authorName` (as `name`), `page:authorBio` (as `bio`, by language tag), `page:authorPicture` (as `picture`), `page:authorLink` (as `links`) and `page:authorOf`, also read from the `page:author` of other things |
-| `PageDataset` | a dataset of pages (instances of `page:Page` or its subclasses, subjects of any property whose domain is one of them, such as `page:dateIssued`, and objects of `page:translation`), collections, which include series, series, authors and contributions |
+| `PageDataset` | a dataset of pages (instances of `page:Page` or its subclasses, and subjects of any property whose domain is one of them, such as `page:content`), collections, which include series, series, authors, references and contributions |
 
 ```ts
 import { DataFactory, Parser, Store } from "n3"
@@ -185,20 +202,19 @@ for (const page of new PageDataset(store, DataFactory).pages) {
 }
 ```
 
-The dates of a page are read as a `PageDate`: a `Date` that also has its `text`, as in the data, and `hasTime`, which is `false` for an `xsd:date`. Set one to a `Date` to write an `xsd:dateTime`, or to text, such as `"2026-01-02"`, to write an `xsd:date` without a time. A `PageDate` is written as it was read. Text that is not a date throws a `RangeError`.
+The dates of a resource are read as a `ResourceDate`: a `Date` that also has its `text`, as in the data, and `hasTime`, which is `false` for an `xsd:date`. Set one to a `Date` to write an `xsd:dateTime`, or to text, such as `"2026-01-02"`, to write an `xsd:date` without a time. A `ResourceDate` is written as it was read. Text that is not a date throws a `RangeError`.
 
-`PageDate.as` and `PageDate.from` are mappings for [`@rdfjs/wrapper`](https://www.npmjs.com/package/@rdfjs/wrapper), for the dates of your own classes.
+`ResourceDate.as` and `ResourceDate.from` are mappings for [`@rdfjs/wrapper`](https://www.npmjs.com/package/@rdfjs/wrapper), for the dates of your own classes.
 
 
 ### RDF Link site
 
 | Class | Maps |
 | --- | --- |
-| `Site` | `site:Site`, with `site:url`, `site:title`, `site:description` and `site:imageDescription` (each by language tag), `site:author` (as `authors`), `site:copyrightNotice`, `site:codeLicense`, `site:repository`, `site:favicon`, `site:touchIcon`, `site:logo`, `site:image`, `site:themeColor`, `site:stylesheet`, `site:headerNavigation`, `site:footerNavigation` and `site:searchFilter` (each in order), `site:page`, `site:pageDefaults`, `site:feed`, `site:notFoundPage`, `site:robots`, `site:asset` (as `assets`) and `site:link` |
-| `PageDefaults` | `site:PageDefaults`, with the `PageProperties` that pages take when they don't set them, `site:override` (as `overrides`), and the `sh:targetClass` and `sh:targetNode` (as `targetClasses` and `targetNodes`) that an override is for |
-| `SiteDataset` | a dataset of sites (instances of `site:Site`, and subjects of any property whose domain it is, such as `site:url`) and page defaults (instances of `site:PageDefaults`, subjects and objects of `site:override`, and objects of `site:pageDefaults`) |
+| `Site` | `site:Site`, with `site:url`, `site:namespacePrefix`, `site:namespaceUri`, `resource:title`, `resource:description` and `site:imageDescription` (each by language tag), `site:author` (as `authors`), `site:copyrightNotice`, `site:codeLicense`, `site:favicon`, `site:touchIcon`, `site:logo`, `site:image`, `site:themeColor`, `site:stylesheet`, `site:headerNavigation`, `site:footerNavigation` and `site:searchFilter` (each in order), `site:page`, `site:feed`, `site:notFoundPage`, `site:robots`, `site:asset` (as `assets`) and `site:reference` (as `references`). `publishables` lists its pages and files, `page(url)`, `author(identifier)` and `collection(identifier)` find one, `iri(identifier)` gives its IRI, and `absolute(url)` and `local(address)` convert between a path and a full address |
+| `SiteDataset` | a dataset of sites: instances of `site:Site`, and subjects of any property whose domain it is, such as `site:url` |
 
-Pages, collections and authors are those of the [page mapping](#rdf-link-page). Reading a page does not apply the defaults of its site.
+Pages, collections and authors are those of the [page mapping](#rdf-link-page).
 
 ```ts
 import { DataFactory, Parser, Store } from "n3"
@@ -211,7 +227,7 @@ for (const site of new SiteDataset(store, DataFactory).sites) {
     console.log(site.title.get("en"), site.url)
 
     for (const link of site.headerNavigation ?? []) {
-        console.log(link.title.get("en"), link.url)
+        console.log(link.title.get("en"), link.target ?? link.value)
     }
 }
 ```

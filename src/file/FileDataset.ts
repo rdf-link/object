@@ -11,14 +11,13 @@ import { Format } from "./Format.js"
  */
 export class FileDataset extends DatasetWrapper {
     /**
-     * The files in the dataset: instances of `file:File`, and subjects of `file:url`.
+     * The files in the dataset: instances of `file:File`.
      *
      * `file:format` is not enough to find a file, as pages can have it too.
      */
     get files(): Iterable<File> {
         return distinct([
             this.instancesOf(FILE.File, File),
-            this.subjectsOf(FILE.url, File),
         ])
     }
 
